@@ -192,8 +192,8 @@ logger.info(f">>>> Dataset Repo:      {env_vars.get('HF_REPO_ID') or 'Stalexan/a
 
 # WandB Status for later logging
 logger.info(">>> SECRETS DIAGNOSTIC")
-MANDATORY_SECRETS = ["HF_TOKEN"]
-OPTIONAL_SECRETS  = ["GITHUB_TOKEN", "WANDB_API_KEY"]
+MANDATORY_SECRETS = []
+OPTIONAL_SECRETS  = ["HF_TOKEN", "GITHUB_TOKEN", "WANDB_API_KEY"]
 
 missing_mandatory = []
 for key in MANDATORY_SECRETS:
