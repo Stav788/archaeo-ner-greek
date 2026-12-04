@@ -1,14 +1,10 @@
 # Archaeo-NER-Greek
 
-Archaeology today is confronted with a rapidly increasing volume of data, a large part of which takes the form of textual material. In the case of Greece, which has one of the densest archaeological landscapes worldwide, the volume of excavation reports, catalogues, and scholarly publications is particularly extensive. The systematic management and analysis of this information is becoming increasingly difficult using exclusively traditional methods. A promising approach for extracting structured information from archaeological texts is Named Entity Recognition (NER).
+Greek archaeological Named Entity Recognition (NER) corpus and EACL 2027 Findings benchmark.
 
-This work presents the development of a dataset specifically designed for Greek archaeology. A corpus consisting of 1,464 sentences was manually annotated according to a schema that includes eight entity types: Artefact, Context, Feature, Location, Material, Period, Person, and Species. To ensure quality, a subset of 195 sentences was independently annotated by two annotators, achieving an Inter-Annotator Agreement (IAA) micro F_1-score of 0.89 after the revision of the annotation guidelines, indicating high consistency in the annotation process.
-
-The dataset was used to evaluate both fine-tuned small language models and state-of-the-art Large Language Models (LLMs) on the task of recognising archaeological entities in Greek texts. First, the GLiNER2 model (`fastino/gliner2-multi-v1`) was adapted via supervised fine-tuning, achieving a final micro-F1 score of 0.77 on the human-annotated test set.
-
-Additionally, the dataset served as a benchmark for evaluating modern instruction-tuned LLMs in zero-shot and few-shot settings. The results highlighted the challenges posed by specialised archaeological terminology, multi-word entities, linguistic ambiguity, and the syntactic complexity of Greek archaeological texts. In particular, the LLM evaluation demonstrated complex in-context learning dynamics, where smaller models benefited from few-shot demonstrations while massive models exhibited in-context demonstration bias.
-
-Overall, this work aims to create the first specialised resource for the application of NER to Greek archaeology and to provide a basis for future research on the extraction and organisation of archaeological information from Greek texts.
+- **Corpus**: `1,464` sentences manually annotated across 8 entity types (`Artefact`, `Context`, `Feature`, `Location`, `Material`, `Period`, `Person`, `Species`).
+- **Inter-Annotator Agreement**: `195` double-annotated sentences achieving `0.89` micro-$F_1$.
+- **Benchmark**: Evaluates 4 supervised baselines across 5 seeds (`SpanMarker`, `GLiNER2 LoRA`, `GreekBERT BIO`, `Qwen3-8B LoRA`; best Exact-Match $F_1 = 0.778 \pm 0.018$) and 11 instruction-tuned LLMs in zero- and few-shot settings ($k \in \{0, 1, 3, 5, 10\}$), capturing in-context learning gains on smaller models and demonstration bias on larger models.
 
 ## Dataset
 
