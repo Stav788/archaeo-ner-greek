@@ -18,6 +18,17 @@ The dataset is available on the Hugging Face Dataset Hub at [Stalexan/archaeo-ne
 - **Validation**: 151 sentences
 - **Test**: 133 sentences
 
+## Pre-Trained Models (Hugging Face Hub)
+
+All EACL 2027 5-seed supervised checkpoints and LoRA adapters (`seed_42`, `seed_100`, `seed_2026`, `seed_7`, `seed_99`) are hosted in the [Archaeo-NER-Greek (EACL 2027 Findings) Collection](https://huggingface.co/collections/Stalexan/archaeo-ner-greek-eacl-2027-findings-6b12dff52649831a8368f60f) and pinned at `revision="eacl-2027"`:
+
+| Model | Base Model | 5-Seed Exact F1 | Hugging Face Hub |
+| --- | --- | --- | --- |
+| SpanMarker | `nlpaueb/bert-base-greek-uncased-v1` | `0.778±0.018` | [Stalexan/archaeo-ner-greek-spanmarker](https://huggingface.co/Stalexan/archaeo-ner-greek-spanmarker) |
+| GLiNER2 LoRA | `fastino/gliner2-multi-v1` | `0.771±0.008` | [Stalexan/archaeo-ner-greek-gliner2-lora](https://huggingface.co/Stalexan/archaeo-ner-greek-gliner2-lora) |
+| GreekBERT BIO | `nlpaueb/bert-base-greek-uncased-v1` | `0.750±0.021` | [Stalexan/archaeo-ner-greek-greekbert](https://huggingface.co/Stalexan/archaeo-ner-greek-greekbert) |
+| Qwen3-8B LoRA | `Qwen/Qwen3-8B` | `0.748±0.017` | [Stalexan/archaeo-ner-greek-qwen3-8b-lora](https://huggingface.co/Stalexan/archaeo-ner-greek-qwen3-8b-lora) |
+
 ## EACL 2027 Replication
 
 All scripts are executed in an isolated environment via `uv` (`uv sync` to install dependencies) and load `Stalexan/archaeo-ner-greek` at `revision="eacl-2027"`.
