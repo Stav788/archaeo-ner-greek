@@ -153,7 +153,7 @@ def main() -> None:
     parser.add_argument(
         "--results-dir",
         type=Path,
-        default=None,
+        default="results/eacl-2027",
         help="Packaged results directory (e.g., results/eacl-2027) containing llm/ and supervised/.",
     )
     parser.add_argument("--agents-dir", type=Path, default=Path(".agents"))
