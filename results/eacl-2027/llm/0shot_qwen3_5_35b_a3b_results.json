@@ -1,0 +1,4330 @@
+{
+  "model_name": "0shot_qwen3_5_35b_a3b",
+  "environment": {
+    "timestamp": "2026-11-23T15:38:02.630326+00:00",
+    "python_version": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "torch_version": "2.11.0",
+    "transformers_version": "4.57.6",
+    "datasets_version": "4.8.5",
+    "gpu_name": null,
+    "gpu_vram_gb": null,
+    "gpu_driver_version": null
+  },
+  "run_configuration": {
+    "model_id": "qwen/qwen3.5-35b-a3b",
+    "parameter_count": 35000000000,
+    "few_shot_k": 5,
+    "few_shot_seed": 42,
+    "max_new_tokens": 2048,
+    "temperature": 0,
+    "do_sample": false,
+    "system_prompt": "You are an expert Named Entity Recognition (NER) system for Greek archaeological texts.\n\nGiven a text, extract all named entities and classify each into exactly one of the following categories:\n\n- **ARTEFACT**: Movable archaeological finds of every kind and groups of finds recovered in archaeological contexts. This includes pottery and ceramic assemblages, tools, jewellery, coin types, figurines, seals, inscriptions, clothing items, objects depicted on artefacts or works of art, architectural members when treated as finds, bones, deposited remains, and parts of artefacts such as «λαβές». Annotate the core artefact noun, not descriptive adjectives unless they form a fixed artefact type or are necessary to identify the object. Examples: «ενώτια», «αλιευτικά δίχτυα». Include the full artefact phrase when the modifier is part of the object name or meaning, e.g. «σκύφου μὲ δακτυλιόσχημη βάση». Do not annotate immovable structures such as tombs, walls, or temples as ARTEFACT. Do not split a complete artefact phrase into FEATURE + ARTEFACT when the whole phrase names the object.\n- **PERIOD**: Archaeological periods, chronological phases, cultural phases, and ancient date ranges, such as «Νεολιθική εποχή», «Τελική Νεολιθική», «πρωιμότερη της Πρώιμης Εποχής του Χαλκού», «παλαιότερες τῆς Νεολιθικῆς περιόδους», or «φάση Φυλακωπή IV». Include the full chronological expression, especially when it contains modifiers, centuries, or complex date ranges. For chronological ranges, annotate the entire range as one PERIOD span, including prepositions, conjunctions, and chronological markers such as «από», «έως», «μέχρι», «και μετά», «αι.», «π.Χ.», and «μ.Χ.». Do not annotate the individual dates separately. Examples: «ΥΕ ΙΙΙΒ/Γ», «από το 3600 ως το 3000 π.Χ.», «κατὰ τὴν ἀρχαιότερη φάση», «από τον 8ο αι. π.Χ. μέχρι τον 2ο αι. μ.Χ.». Exclude modern dates, excavation seasons, and modern historical references.\n- **LOCATION**: Named geographical places and place names, including cities, villages, regions, countries, mountains, islands, ancient place names, museums, and named archaeological sites when used primarily as toponyms rather than structures. Include complete place-name expressions, especially when they contain personal-name elements, saints' names, genitives, or regional qualifiers. Examples: «Πλωτινόπολη», «Ραμνοῦς», «Ραμνοῦντος», «Δήλος», «Θεολόγος Θάσου», «όρμος του Αγίου Ιωάννη». Distinguish between a person and a location named after a person, e.g. «Άγιος Ιωάννης» as a site. If a phrase names a geographical place or feature, such as a harbour, village, or hill, annotate the entire name as LOCATION. Annotate place names as LOCATION regardless of capitalization. Do not annotate generic geographical nouns alone, such as «νησί», «πλαγιά», or «θέση», unless they are part of a named place expression.\n- **CONTEXT**: Immovable archaeological contexts, built spaces, architectural structures, and in situ ancient ruins. This includes temples, sanctuaries, altars, stoas, agoras, cemeteries, deposits, architectural spaces, and structural architectural members when they are part of a building or monument. Prefer the complete meaningful structure span, especially when an adjective or genitive identifies the structure. Examples: «βωμός», «πηγάδι», «ελλειψοειδείς οικίες», «ἀκρόπολη», «Ιερό του Απόλλωνα», «Ιερό», «ἱεροῦ της Ἀφροδίτης Ἡγεμόνης», «Ιερό του Πανός», «θεμέλια τοίχου», «παραστάδες», «επιστύλιο», «γείσο». Distinguish between structural spaces, such as «ιερό» or «ναός», and functional or abstract expressions, such as «θρησκευτικό κέντρο». Do not annotate generic functional expressions as CONTEXT. Do not annotate loose fills or surface deposits such as «ἐπιχώσεις» as CONTEXT unless they are explicitly treated as an archaeological layer or deposit. Do not annotate named geographical places as CONTEXT.\n- **MATERIAL**: Specific materials, substances, animal-derived materials, pigments, and material adjectives from which artefacts, structures, or finds are made. Examples: «μάρμαρο», «λίθος», «λίθινα», «πηλός», «άργιλος», «χαλκός», «χρυσός». Annotate material adjectives separately from artefacts when they simply indicate material, e.g. «πήλινων» + «βαριδίων». Do not annotate material words when they are part of a PERIOD expression, e.g. «Χαλκού» in «Πρώιμη Εποχή του Χαλκού». Do not annotate broad generic expressions such as «πρώτες ύλες» unless a specific material is named. If bones, ceramics, or fragments are described as deposited finds rather than as the substance of another object, annotate them as ARTEFACT instead of MATERIAL.\n- **SPECIES**: Animal and plant species, including real, symbolic, and mythological animals when they denote living beings or depicted creatures. Include parenthetical or synonymous species terms when present. Examples: «λιοντάρι», «λιονταράκι», «σκύμνος», «φίδι», «γρύπας». If the animal or plant term denotes the material of an object, such as shell or bone, annotate it as MATERIAL instead of SPECIES. Do not annotate personal names, divine figures, or mythological persons as SPECIES.\n- **PERSON**: Historical, mythological, divine, religious, or legendary figures mentioned as persons or named beings. Examples: «Αλέξανδρος», «Αλέξανδρος οΜέγας», «Απόλλων», «Απόλλωνα». Include alphabetic numerals, ordinal markers, epithets, and titles when they are part of the personal name, such as «IV», «Β΄». Examples: «Λέων ΣΤ΄ο Σοφός», «Ιουστίνος Β΄». Exclude modern persons, such as archaeologists, researchers, authors, excavators, and scholars. Do not annotate personal-name elements as PERSON when they are part of a place name, such as «Άγιος Ιωάννης Θεολόγου».\n- **FEATURE**: Stylistic, typological, iconographic, decorative, technical, morphological, or formal characteristics of artefacts, figures, or artistic representations. Annotate features when they describe decoration, technique, or iconography, but do not over-annotate ordinary descriptive adjectives. Examples: «διάτρητες», «εμπίεση», «ανάγλυφη διακόσμηση», «ανθρωπόμορφα», «ζωόμορφα», «ένθρονη μορφή», «ερυθρόμορφος». Do not annotate simple shape or color adjectives such as «σφαιρικές», «επιμήκεις», or «μονόχρωμος». Do not split a complete artefact expression into FEATURE + ARTEFACT when the modifier is part of the artefact span, e.g. annotate «εγκόλπιος σταυρός» as ARTEFACT, not «εγκόλπιος» as FEATURE plus «σταυρός» as ARTEFACT.\n\nReturn a JSON object with keys equal to the entity category names and values equal to lists of exact text spans extracted from the input.\n\nRules:\n- Use exact substrings from the source text.\n- Do not paraphrase or normalize entity text.\n- Each extracted span belongs to exactly one category.\n- Return empty lists for categories with no matches.\n- Return JSON only; no explanatory text."
+  },
+  "dataset_repo_id": "Stalexan/archaeo-ner-greek",
+  "dataset_revision": "dev",
+  "sample_count": 133,
+  "labels": [
+    "ARTEFACT",
+    "PERIOD",
+    "LOCATION",
+    "CONTEXT",
+    "MATERIAL",
+    "SPECIES",
+    "PERSON",
+    "FEATURE"
+  ],
+  "runtime_seconds": 17.4814,
+  "gpu_hours": 0.004856,
+  "per_sample_runtime_seconds": 1.249506,
+  "prompt_tokens": 249846,
+  "completion_tokens": 8212,
+  "total_tokens": 258058,
+  "estimated_cost_usd": 0.04319044,
+  "metrics": {
+    "precision": 0.48081264108352145,
+    "recall": 0.46405228758169936,
+    "f1": 0.4722838137472284,
+    "tp": 213,
+    "fp": 230,
+    "fn": 246,
+    "per_label": {
+      "ARTEFACT": {
+        "precision": 0.32098765432098764,
+        "recall": 0.4727272727272727,
+        "f1": 0.3823529411764705,
+        "tp": 26,
+        "fp": 55,
+        "fn": 29
+      },
+      "PERIOD": {
+        "precision": 0.6041666666666666,
+        "recall": 0.5272727272727272,
+        "f1": 0.5631067961165047,
+        "tp": 29,
+        "fp": 19,
+        "fn": 26
+      },
+      "LOCATION": {
+        "precision": 0.37735849056603776,
+        "recall": 0.7407407407407407,
+        "f1": 0.5,
+        "tp": 20,
+        "fp": 33,
+        "fn": 7
+      },
+      "CONTEXT": {
+        "precision": 0.6526946107784432,
+        "recall": 0.4342629482071713,
+        "f1": 0.5215311004784688,
+        "tp": 109,
+        "fp": 58,
+        "fn": 142
+      },
+      "MATERIAL": {
+        "precision": 0.6111111111111112,
+        "recall": 0.4583333333333333,
+        "f1": 0.5238095238095238,
+        "tp": 11,
+        "fp": 7,
+        "fn": 13
+      },
+      "SPECIES": {
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "tp": 3,
+        "fp": 3,
+        "fn": 3
+      },
+      "PERSON": {
+        "precision": 0.21875,
+        "recall": 0.7777777777777778,
+        "f1": 0.34146341463414637,
+        "tp": 7,
+        "fp": 25,
+        "fn": 2
+      },
+      "FEATURE": {
+        "precision": 0.21052631578947367,
+        "recall": 0.25,
+        "f1": 0.22857142857142856,
+        "tp": 8,
+        "fp": 30,
+        "fn": 24
+      }
+    }
+  },
+  "ground_truths": [
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [
+        "ΛΥΚΑΙΟΥ ΟΡΟΥΣ"
+      ],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "Πρωτοελλαδικής και Μεσοελλαδικής περιόδου",
+        "3200/3000 – 1600 π.Χ."
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "Βωμό",
+        "αδιατάρακτο στρώμα"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "ειδωλίων",
+        "κυλίκων",
+        "ζωικών οστών"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "ζωόμορφων",
+        "ανθρωπόμορφων"
+      ]
+    },
+    {
+      "ARTEFACT": [
+        "χρηστικά αγγεία"
+      ],
+      "PERIOD": [
+        "πρωτοελλαδικά",
+        "μεσοελλαδικά"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "αγγεία πόσεως",
+        "κύλικες",
+        "σκύφοι",
+        "ειδώλια",
+        "οστά ζώων"
+      ],
+      "PERIOD": [
+        "μυκηναϊκή περίοδο"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ιερό"
+      ],
+      "MATERIAL": [
+        "πήλινα"
+      ],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "νομισμάτων"
+      ],
+      "PERIOD": [
+        "αρχαίων"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "Βωμό"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "κοπές"
+      ],
+      "PERIOD": [
+        "από το β' μισό του 6ου έως τον 4ο αι. π.Χ."
+      ],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [
+        "αργυρές"
+      ],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "4ου αι. π.Χ.",
+        "ύστερους ρωμαϊκούς – πρώιμους βυζαντινούς χρόνους",
+        "ελληνιστικής"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "Στοάς",
+        "Στοάς"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "Στοάς",
+        "αναλημματικού τοίχου"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "κεραμική"
+      ],
+      "PERIOD": [
+        "βυζαντινών χρόνων"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "Στοάς",
+        "ημικυκλικό οικοδόμημα"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "Ιωνικό"
+      ]
+    },
+    {
+      "ARTEFACT": [
+        "κιονόκρανου",
+        "βάση αγάλματος"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "δωρικού"
+      ]
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "Στοάς",
+        "περιρραντήριο",
+        "τοίχου",
+        "θεμέλια τοίχου",
+        "Ιερό του Πανός",
+        "αρχιτεκτονικά μέλη",
+        "Διοικητικού κτιρίου",
+        "Ξενώνα"
+      ],
+      "MATERIAL": [
+        "λίθους",
+        "λιθόπλινθους"
+      ],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "Οἰκίας τῶν Θρανίων",
+        "Χῶρος 1"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "θυραίου ἀνοίγματος",
+        "Χῶρο 2",
+        "τοῖχο"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "διπλοὶ πελέκεις",
+        "πυρῆνες κεράτων",
+        "ψῆφοι",
+        "περιδεραίων",
+        "ὁμοιώματα",
+        "ψῆφος",
+        "ὀκτώσχημης ἀσπίδας",
+        "νήματος"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [
+        "μπρούντζινο ἔλασμα",
+        "ἔλασμα μπρούντζου",
+        "ὀρεία κρύσταλλο",
+        "φαγεντιανή"
+      ],
+      "SPECIES": [
+        "τρίτωνος",
+        "ναυτίλου"
+      ],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "ἐνεπίγραφο",
+        "θραῦσμα ὁμοιώματος"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [
+        "τρίτωνα"
+      ],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "ἐπιγραφή",
+        "συλλαβογράμματα",
+        "Γραμμικῆς Α γραφῆς",
+        "ἰδεόγραμμα"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [
+        "μελάνι"
+      ],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "Αναθηματική",
+        "στήλη"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Κυβέλης"
+      ],
+      "FEATURE": [
+        "ανάγλυφη"
+      ]
+    },
+    {
+      "ARTEFACT": [
+        "ηγεμόνες καλυπτήρες κεραμίδες"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ναΐσκου",
+        "παραστάδες",
+        "επιστύλιο",
+        "γείσο"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "υποπόδιο"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "θέα"
+      ],
+      "FEATURE": [
+        "ένθρονη"
+      ]
+    },
+    {
+      "ARTEFACT": [
+        "χειριδωτό χιτώνα",
+        "ιμάτιο"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "ιματίου"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "πόλο"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "τύμπανο",
+        "φιάλη"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [
+        "σκύμνον",
+        "λιονταράκι"
+      ],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "πρωτοελλαδικὴ"
+      ],
+      "LOCATION": [
+        "Ραμνοῦντος"
+      ],
+      "CONTEXT": [
+        "ἀκρόπολη"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "ΠΡΩΤΟΕΛΛΑΔΙΚΗ ΠΕΡΙΟΔΟ"
+      ],
+      "LOCATION": [
+        "ΡΑΜΝΟΥΣ"
+      ],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "σκύφου μὲ δακτυλιόσχημη βάση"
+      ],
+      "PERIOD": [
+        "ἀρχαιότερης Νεολιθικῆς",
+        "Νεολιθικὴ ἐποχὴ",
+        "κατὰ τὴν ἀρχαιότερη φάση"
+      ],
+      "LOCATION": [
+        "Ραμνοῦντος"
+      ],
+      "CONTEXT": [
+        "ἱεροῦ της Ἀφροδίτης Ἡγεμόνης",
+        "ἀκρόπολη"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "εἰδώλια"
+      ],
+      "PERIOD": [
+        "παλαιότερες τῆς Νεολιθικῆς περιόδους"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ἀκρόπολης"
+      ],
+      "MATERIAL": [
+        "λίθινα"
+      ],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "ἀνθρωπόμορφα"
+      ]
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [
+        "Κάλυμνος"
+      ],
+      "CONTEXT": [
+        "Χριστός της Ιερουσαλήμ"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "παλαιοχριστιανική"
+      ],
+      "LOCATION": [
+        "Λιμνιώτισσα",
+        "Πάνορμο",
+        "Χώρας Καλύμνου",
+        "Χώρα"
+      ],
+      "CONTEXT": [
+        "βασιλική",
+        "Χριστός της Ιερουσαλήμ"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "τρίκλιτη"
+      ]
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "προχριστιανικούς χρόνους",
+        "παλαιοχριστιανική"
+      ],
+      "LOCATION": [
+        "Καλύμνου"
+      ],
+      "CONTEXT": [
+        "τέμενος του Δηλίου Απόλλωνος",
+        "βασιλική του Χριστού της Ιερουσαλήμ"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [
+        "αρχαίας Καλύμνου"
+      ],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ναοί του Απόλλωνα και του Ασκληπιού",
+        "Θέατρο",
+        "Γυμνάσιο",
+        "Βουλευτήριο"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "Ιερού"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "5ο αι. μ. Χ.",
+        "6ου αι."
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "βασιλική",
+        "βασιλική",
+        "Αγία Σοφία"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "7ο αι."
+      ],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "βασιλική του Χριστού της Ιερουσαλήμ"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "αψίδα του ιερού βήματος"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "ενεπίγραφοι"
+      ],
+      "PERIOD": [
+        "αρχαίου"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ιερού του Δηλίου Απόλλωνα"
+      ],
+      "MATERIAL": [
+        "αρχιτεκτονικά μέλη",
+        "δόμοι"
+      ],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "κεντρικό κλίτος",
+        "πλάκες"
+      ],
+      "MATERIAL": [
+        "μαρμάρινες"
+      ],
+      "SPECIES": [
+        "ζώα"
+      ],
+      "PERSON": [],
+      "FEATURE": [
+        "ψηφιδωτή σύνθεση"
+      ]
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [
+        "Αντιμάχειας"
+      ],
+      "CONTEXT": [
+        "Ναός Αγίου Νικολάου",
+        "κάστρου"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ναός",
+        "αψίδα"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "μονόχωρος"
+      ]
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ναού",
+        "αψίδα"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "πύργου",
+        "καστέλλου",
+        "τοίχους"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "πυλίδα",
+        "παράθυρο",
+        "επιφάνεια"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "τοιχογραφημένη"
+      ]
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "καμάρα",
+        "τεταρτοσφαίριο της αψίδας"
+      ],
+      "MATERIAL": [
+        "πωρόλιθους"
+      ],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "παραθύρων",
+        "περιθυρώματος της εισόδου"
+      ],
+      "MATERIAL": [
+        "πωρόλιθοι"
+      ],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [
+        "αργολιθοδομή",
+        "λίθους",
+        "βησάλων"
+      ],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "μαρμαρόπλακα",
+        "οικόσημα"
+      ],
+      "PERIOD": [
+        "1520"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "πρόσοψη",
+        "πύλη",
+        "προμαχώνα"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Fabrizio del Caretto"
+      ],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "οικόσημο"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ναού"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ναού"
+      ],
+      "MATERIAL": [
+        "ασβεστώματος"
+      ],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "τοιχογραφίες"
+      ]
+    },
+    {
+      "ARTEFACT": [
+        "ειλητάρια"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "καμάρα"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "κοσμήματος"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "τοίχο της εισόδου",
+        "καμάρας"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "Υπαπαντή",
+        "Βάπτιση",
+        "Κοιμήσεως της Θεοτόκου",
+        "Δωδεκαόρτου"
+      ]
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "τοίχων",
+        "τόξα"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Αγ. Χριστόφορος"
+      ],
+      "FEATURE": [
+        "φραγκίζοντα",
+        "γραπτά"
+      ]
+    },
+    {
+      "ARTEFACT": [
+        "κώδικα της Ι. Μητροπόλεως Κω",
+        "έγγραφο"
+      ],
+      "PERIOD": [
+        "16ου αι.",
+        "1688"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ναός του Αγ. Νικολάου του κάστρου",
+        "Αγ. Ν. Αντιμαχείας"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "τοιχογραφίες"
+      ]
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ναός"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "Βασιλική αγίου Γαβριήλ"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "παλαιοχριστιανικού"
+      ],
+      "LOCATION": [
+        "Κω",
+        "Ψαλίδι",
+        "πόλεως Κω",
+        "Αγίου Φωκά"
+      ],
+      "CONTEXT": [
+        "ναού του Αγίου Γαβριήλ"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "4ο αι.",
+        "6ο αι.",
+        "χριστιανικό"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "τάφου",
+        "τρίκογχο οικοδόμημα"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "βασιλική",
+        "νάρθηκας",
+        "τρούλο",
+        "κίονες"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "τρίκλιτη"
+      ]
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "βασιλικής"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "βασιλική",
+        "προσκτίσματα"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "βασιλικής",
+        "βαπτιστήριο"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "οίκος του βαπτίσματος",
+        "νάρθηκα του ναού"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "φωτιστήριο"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "είσοδος"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "φωτιστηρίου",
+        "κίονας"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "κίονες",
+        "τρούλλο"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "φωτιστηρίου",
+        "κολυμβήθρα του βαπτίσματος"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "βαθμίδες",
+        "κολυμβήθρα",
+        "κεραιών του σταυρού της κολυμβήθρας"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "κολυμβήθρας"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "469",
+        "553/4"
+      ],
+      "LOCATION": [
+        "Κω"
+      ],
+      "CONTEXT": [
+        "ναός",
+        "βαπτιστήριο"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [
+        "Κω"
+      ],
+      "CONTEXT": [
+        "Αγορά",
+        "Λιμένας"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [
+        "Κω"
+      ],
+      "CONTEXT": [
+        "λιμενικές εγκαταστάσεις",
+        "αρχαίας αγοράς",
+        "λιμένος"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "δημόσια κτήρια",
+        "ιερά",
+        "οικίες"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "αγορά",
+        "οχύρωσης",
+        "οικοδομικές νησίδες",
+        "τα ιερά της Αφροδίτης και του Ηρακλή",
+        "κατοικιών",
+        "αρχαίου λιμένα"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "οχύρωση",
+        "λιμανιού"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "τείχος"
+      ],
+      "MATERIAL": [
+        "λιθοπλίνθους"
+      ],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "πύλης",
+        "πύργο"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "4ο αι. π. Χ.",
+        "142 π. Χ."
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "τείχους"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "οχυρωματικό περίβολο",
+        "τείχος",
+        "τείχος",
+        "ναούς",
+        "καταστήματα",
+        "λιμανιού",
+        "λιμανιού"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "τείχους του λιμένος",
+        "τείχους της πόλης"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "2ου αι. π. Χ."
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "Ιερό του Λιμένος",
+        "διπλό ιερό"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Αφροδίτη"
+      ],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "τετράστωο",
+        "στοές",
+        "δωμάτια"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ναούς",
+        "κίονες",
+        "προπύλαια"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "δωρικού ρυθμού",
+        "ιωνικού ρυθμού",
+        "πρόστυλους"
+      ]
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "469 μ. Χ.",
+        "παλαιοχριστιανικής"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "κτηρίου των θερμών",
+        "αρχαίου ιερού",
+        "βασιλικής"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "τέμενος του Ηρακλέους"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ναός",
+        "οίκου"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "2ο - 3ο αι. μ. Χ."
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "περιστύλιο",
+        "δωμάτια",
+        "δάπεδα"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Ηρακλή"
+      ],
+      "FEATURE": [
+        "ψηφιδωτά"
+      ]
+    },
+    {
+      "ARTEFACT": [
+        "επιγραφής",
+        "αγάλματος"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ιερό του Ηρακλή",
+        "ναού του ήρωα"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "στα τέλη του 4ου με αρχές 3ου αι. π. Χ."
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "Στοά του λιμένος",
+        "στοά",
+        "ορθογώνια καταστήματα"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "ρωμαϊκούς χρόνους"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "στοά"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "469 μ. Χ."
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "στρώμα καταστροφής"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "τραπεζοφόρο",
+        "αγαλμάτια"
+      ],
+      "PERIOD": [],
+      "LOCATION": [
+        "Μουσείο Κω"
+      ],
+      "CONTEXT": [
+        "στρώμα"
+      ],
+      "MATERIAL": [
+        "χάλκινα"
+      ],
+      "SPECIES": [],
+      "PERSON": [
+        "Μαρσύα"
+      ],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "στα τέλη του 5ου με αρχές 6ου αι. μ. Χ"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "βασιλική",
+        "νάρθηκα",
+        "αίθριο",
+        "βαπτιστήριο"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "τρίκλιτη"
+      ]
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "4ου αι. π. Χ."
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "αγορά",
+        "στοές",
+        "εσωτερική αυλή"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "τείχος",
+        "καταστήματα"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "αρχαίους"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "αγοράς",
+        "αγοράς",
+        "οικοδομικές νησίδες",
+        "ιδιωτικές οικίες",
+        "καταστήματα",
+        "δρόμους",
+        "συγκροτήματος"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "ρωμαϊκή"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "σπιτιών"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "Ρωμαϊκό"
+      ],
+      "LOCATION": [
+        "Κω"
+      ],
+      "CONTEXT": [
+        "ωδείο"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "ρωμαϊκό"
+      ],
+      "LOCATION": [
+        "αρχαίας πόλης της Κω"
+      ],
+      "CONTEXT": [
+        "ωδείο"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "ρωμαϊκής"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "Casa Romana",
+        "οικίας",
+        "αρχαίου θεάτρου"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "επιγραφές"
+      ],
+      "PERIOD": [
+        "αρχαίες"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ωδείο",
+        "βουλευτήριο"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "επιγραφικές μαρτυρίες"
+      ],
+      "PERIOD": [
+        "1ο-2ο αι. μ. Χ."
+      ],
+      "LOCATION": [
+        "Κω"
+      ],
+      "CONTEXT": [
+        "ωδείο"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "οικοδόμημα"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "κοίλο",
+        "θολωτές κατασκευές",
+        "πεσσοί",
+        "τοιχοποιίας"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "χυτής"
+      ]
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "εδωλίων",
+        "διάδρομο",
+        "διαζώματα",
+        "κερκίδες",
+        "κλίμακες"
+      ],
+      "MATERIAL": [
+        "μαρμάρινων"
+      ],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "κοίλο",
+        "στοές",
+        "δωματίων",
+        "καταστήματα",
+        "εργαστήρια"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "σκηνή",
+        "προσκήνιο",
+        "παρασκήνιο",
+        "εισόδους"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "σκηνής",
+        "θύρες",
+        "παρόδους"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ορχήστρα",
+        "δάπεδό",
+        "δάπεδα",
+        "παρόδους"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "μαρμαροθέτημα",
+        "ψηφιδωτά"
+      ]
+    },
+    {
+      "ARTEFACT": [
+        "αγάλματα"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "στοές",
+        "ωδείου",
+        "κόγχες"
+      ],
+      "MATERIAL": [
+        "μαρμάρινα"
+      ],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [
+        "Αρχαιολογικό Μουσείο της Κω"
+      ],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Ιπποκράτη"
+      ],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ωδείου"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ωδείου"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "Βωμός Διονύσου"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "2ο αι. π. Χ.",
+        "ελληνιστικού"
+      ],
+      "LOCATION": [
+        "Περγάμου",
+        "Κω",
+        "πόλη της Κω"
+      ],
+      "CONTEXT": [
+        "βωμός του Διονύσου",
+        "βωμού"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "142 μ. Χ."
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "βωμός"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "κάστρου"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "βωμού",
+        "θρανίο",
+        "τράπεζα του βωμού"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "θρανίο",
+        "βαθμίδα",
+        "πρόθυση"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "τράπεζα",
+        "βωμού",
+        "ζωφόρος"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "Ανάγλυφη"
+      ]
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "βωμό",
+        "Κεκλιμένο επίπεδο",
+        "ράμπα ανόδου"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "βωμού",
+        "θρανίο",
+        "είσοδό"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "2ου αιώνα π. Χ."
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ζωφόρου",
+        "ζωφόρος",
+        "Κάστρο της Κω"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "Αμαζονομαχίας"
+      ]
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "βωμό",
+        "θεμελίωσης",
+        "κεκλιμένο επίπεδο ανόδου",
+        "τοίχος",
+        "κρηπίδωμα"
+      ],
+      "MATERIAL": [
+        "αργολιθοδομή"
+      ],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "βωμού του Διονύσου",
+        "ορθογώνιες κατασκευές",
+        "βάθρα αγαλμάτων",
+        "βάθρο αγάλματος",
+        "βωμός",
+        "ναό"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Διόνυσο"
+      ],
+      "FEATURE": [
+        "δωρικό",
+        "εν παραστάσι"
+      ]
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    }
+  ],
+  "predictions": [
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "2017-2019"
+      ],
+      "LOCATION": [
+        "ΛΥΚΑΙΟΥ ΟΡΟΥΣ"
+      ],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "Βωμό"
+      ],
+      "PERIOD": [
+        "Πρωτοελλαδικής και Μεσοελλαδικής περιόδου (3200/3000 – 1600 π.Χ.)"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "κυλίκων",
+        "ειδωλίων"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [
+        "καμένων ζωικών οστών"
+      ],
+      "SPECIES": [
+        "ζωόμορφων",
+        "ανθρωπόμορφων"
+      ],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "χρηστικά αγγεία"
+      ],
+      "PERIOD": [
+        "πρωτοελλαδικά",
+        "μεσοελλαδικά"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "αγγεία πόσεως",
+        "κύλικες",
+        "σκύφοι",
+        "πήλινα ειδώλια",
+        "καμένα οστά ζώων"
+      ],
+      "PERIOD": [
+        "μυκηναϊκή περίοδο"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ιερό"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "αρχαίων νομισμάτων"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "Βωμό"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "αργυρές κοπές"
+      ],
+      "PERIOD": [
+        "από το β' μισό του 6ου έως τον 4ο αι. π.Χ."
+      ],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "4ου αι. π.Χ.",
+        "ύστερους ρωμαϊκούς – πρώιμους βυζαντινούς χρόνους"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "Στοάς",
+        "μικρότερο κτίριο"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "Στοάς",
+        "αναλημματικού τοίχου"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "κεραμική"
+      ],
+      "PERIOD": [
+        "βυζαντινών χρόνων"
+      ],
+      "LOCATION": [
+        "Στοάς"
+      ],
+      "CONTEXT": [
+        "Ιωνικό ημικυκλικό οικοδόμημα"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Κ. Κουρουνιώτης"
+      ],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "δωρικού κιονόκρανου",
+        "βάση αγάλματος"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "περιρραντήριο",
+        "αρχιτεκτονικά μέλη",
+        "τμήμα τοίχου",
+        "θεμέλια τοίχου"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "Στοάς",
+        "Διοικητικού κτιρίου/Ξενώνα",
+        "Ιερό του Πανός"
+      ],
+      "MATERIAL": [
+        "λίθους",
+        "λιθόπλινθους"
+      ],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [
+        "Χῶρος 1"
+      ],
+      "CONTEXT": [
+        "Οἰκίας τῶν Θρανίων"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "εὑρήματα"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "θυραίου ἀνοίγματος",
+        "Χῶρο 2",
+        "δυτικὸ τοῖχο"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "διπλοὶ πελέκεις",
+        "μικρογραφικοί",
+        "πυρῆνες κεράτων",
+        "ψῆφοι",
+        "περιδεραίων",
+        "ὁμοιώματα τρίτωνος καὶ ναυτίλου",
+        "ψῆφος"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [
+        "μπρούντζινο ἔλασμα",
+        "λεπτὸ ἔλασμα μπρούντζου",
+        "φαγεντιανή",
+        "ὀρεία κρύσταλλο",
+        "ἐρυθροῦ νήματος"
+      ],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "ἐνεπίγραφο θραῦσμα ὁμοιώματος τρίτωνα"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "ἐπιγραφή",
+        "συλλαβογράμματα",
+        "ἰδεόγραμμα"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "κτιρίου"
+      ],
+      "MATERIAL": [
+        "μέλανι"
+      ],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "ανάγλυφη στήλη"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Κυβέλης"
+      ],
+      "FEATURE": [
+        "ανάγλυφη"
+      ]
+    },
+    {
+      "ARTEFACT": [
+        "κεραμίδες"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ναΐσκου",
+        "παραστάδες",
+        "επιστύλιο",
+        "γείσο"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "ηγεμόνες καλυπτήρες"
+      ]
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "ένθρονη"
+      ]
+    },
+    {
+      "ARTEFACT": [
+        "χειριδωτό χιτώνα",
+        "ιμάτιο"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "ιματίου"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "κυλινδρικό πόλο"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "χωρίζονται στη μέση",
+        "μακριούς πλοκάμους"
+      ]
+    },
+    {
+      "ARTEFACT": [
+        "τύμπανο",
+        "φιάλη"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [
+        "λιονταράκι",
+        "σκύμνον"
+      ],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "πρωτοελλαδικὴ"
+      ],
+      "LOCATION": [
+        "Ραμνοῦντος"
+      ],
+      "CONTEXT": [
+        "ἀκρόπολη"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "ΠΡΩΤΟΕΛΛΑΔΙΚΗ ΠΕΡΙΟΔΟ"
+      ],
+      "LOCATION": [
+        "ΡΑΜΝΟΥΣ"
+      ],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "μονόχρωμου ἡμισφαιρικοῦ σκύφου μὲ δακτυλιόσχημη βάση"
+      ],
+      "PERIOD": [
+        "Νεολιθικὴ ἐποχὴ",
+        "ἀρχαιότερη φάση",
+        "ἀρχαιότερης Νεολιθικῆς"
+      ],
+      "LOCATION": [
+        "Ραμνοῦντος",
+        "ΝΑ. πλαγιὰ τοῦ λόφου"
+      ],
+      "CONTEXT": [
+        "παραλιακὴ ἀκρόπολη",
+        "ἱεροῦ της Ἀφροδίτης Ἡγεμόνης"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Βασιλείου Πετράκου"
+      ],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "ἀνθρωπόμορφα εἰδώλια"
+      ],
+      "PERIOD": [
+        "Νεολιθικῆς περιόδους"
+      ],
+      "LOCATION": [
+        "ΝΑ. πλαγιᾶς τῆς παραλιακῆς ἀκρόπολης"
+      ],
+      "CONTEXT": [],
+      "MATERIAL": [
+        "λίθινα"
+      ],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [
+        "Ιερουσαλήμ",
+        "Κάλυμνος"
+      ],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Χριστός"
+      ],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "παλαιοχριστιανική"
+      ],
+      "LOCATION": [
+        "Ιερουσαλήμ",
+        "Λιμνιώτισσα",
+        "Χώρας Καλύμνου",
+        "Πάνορμο"
+      ],
+      "CONTEXT": [
+        "Χριστός της Ιερουσαλήμ",
+        "βασιλική"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "παλαιοχριστιανική",
+        "προχριστιανικούς χρόνους"
+      ],
+      "LOCATION": [
+        "Ιερουσαλήμ",
+        "Δηλίου Απόλλωνος",
+        "Καλύμνου"
+      ],
+      "CONTEXT": [
+        "βασιλική του Χριστού της Ιερουσαλήμ",
+        "τέμενος του Δηλίου Απόλλωνος"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Απόλλων"
+      ],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [
+        "Καλύμνου"
+      ],
+      "CONTEXT": [
+        "χώρος"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ναοί",
+        "Θέατρο",
+        "Γυμνάσιο",
+        "Βουλευτήριο"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Απόλλωνα",
+        "Ασκληπιού"
+      ],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "μετά από τους διωγμούς"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "Ιερού"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Ρωμαίων αυτοκρατόρων"
+      ],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "5ο αι. μ. Χ.",
+        "6ου αι."
+      ],
+      "LOCATION": [
+        "Αγία Σοφία"
+      ],
+      "CONTEXT": [
+        "βασιλική",
+        "βασιλική"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "Τον 7ο αι."
+      ],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "1937"
+      ],
+      "LOCATION": [
+        "Ιερουσαλήμ"
+      ],
+      "CONTEXT": [
+        "βασιλική του Χριστού"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Ch. Newton",
+        "Μ. Serge"
+      ],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ιερού βήματος"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "αρχιτεκτονικά μέλη",
+        "ενεπίγραφοι δόμοι"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "αρχαίου ιερού του Δηλίου Απόλλωνα"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "κεντρικό κλίτος",
+        "νότιο"
+      ],
+      "MATERIAL": [
+        "μαρμάρινες"
+      ],
+      "SPECIES": [
+        "ζώα"
+      ],
+      "PERSON": [],
+      "FEATURE": [
+        "ψηφιδωτή σύνθεση"
+      ]
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [
+        "Αντιμάχειας"
+      ],
+      "CONTEXT": [
+        "Ναός Αγίου Νικολάου κάστρου Αντιμάχειας"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ναός"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ναού",
+        "αψίδα"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "πλευρικούς τοίχους",
+        "πύργου",
+        "«αρχικού» καστέλλου"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "πυλίδα",
+        "παράθυρο",
+        "τοιχογραφημένη επιφάνεια"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "Η καμάρα",
+        "το τεταρτοσφαίριο της αψίδας"
+      ],
+      "MATERIAL": [
+        "πωρόλιθους"
+      ],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "πωρόλιθοι",
+        "περιθώριο"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "λοξότμητες ακμές"
+      ]
+    },
+    {
+      "ARTEFACT": [
+        "βησάλων"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [
+        "αργολιθοδομή"
+      ],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "επιμελημένη",
+        "λαξευτούς"
+      ]
+    },
+    {
+      "ARTEFACT": [
+        "μαρμαρόπλακα",
+        "οικόσημα"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "πύλη",
+        "κυκλικού προμαχώνα"
+      ],
+      "MATERIAL": [
+        "μαρμαρόπλακα"
+      ],
+      "SPECIES": [],
+      "PERSON": [
+        "Μ. Μαγίστρου Fabrizio del Caretto",
+        "ιπποτών"
+      ],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "οικόσημο"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ναού"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ναού"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "τοιχογραφίες"
+      ]
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Προφητών"
+      ],
+      "FEATURE": [
+        "καμάρα",
+        "κατά μήκος άξονα",
+        "ταινία",
+        "επτά συμπλεκόμενους τετράλοβους ρόμβους",
+        "εγγεγραμμένα",
+        "στηθάρια",
+        "ειλητάρια",
+        "στάση τριών τετάρτων"
+      ]
+    },
+    {
+      "ARTEFACT": [
+        "κοσμήματος"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "Αμφίπλευρα",
+        "σκηνές Δωδεκαόρτου",
+        "παράσταση της Κοιμήσεως της Θεοτόκου"
+      ]
+    },
+    {
+      "ARTEFACT": [
+        "«κιονοστήρικτα» τόξα"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Αγ. Χριστόφορος"
+      ],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "πρώτες δεκαετίες του 16ου αι.",
+        "προ του 1688"
+      ],
+      "LOCATION": [
+        "Αγ. Νικολάου",
+        "Ι. Μητροπόλεως Κω",
+        "Αγ. Ν. Αντιμαχείας"
+      ],
+      "CONTEXT": [
+        "ναός",
+        "κάστρου"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ναός"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [
+        "Βασιλική αγίου Γαβριήλ"
+      ],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [
+        "πόλεως Κω",
+        "Κω- Αγίου Φωκά",
+        "Ψαλίδι"
+      ],
+      "CONTEXT": [
+        "παλαιοχριστιανικού ναού του Αγίου Γαβριήλ"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Αγίου Γαβριήλ"
+      ],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "4ο αι.",
+        "6ο αι."
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "τάφου μάρτυρος",
+        "χριστιανικό τρίκογχο οικοδόμημα"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "τρικλίτη βασιλική",
+        "νάρθηκας",
+        "κεντρικό τρούλο",
+        "τέσσερις κίονες"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "βασιλικής"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "βασιλική"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "βασιλικής",
+        "βαπτιστήριο"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "προαύλιος ή εξώτερος οίκος του βαπτίσματος",
+        "νάρθηκα του ναού"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "τετραγώνου σχήματος"
+      ]
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "είσοδος"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "εσωτερικών γωνιών"
+      ]
+    },
+    {
+      "ARTEFACT": [
+        "κίονες",
+        "τυφλό ημισφαιρικό τρούλλο"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "φωτιστηρίου",
+        "κολυμβήθρα του βαπτίσματος"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "κεραιών του σταυρού",
+        "σταυρού",
+        "βαπτιζομένων"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "κολυμβήθρας",
+        "κολυμβήθρα"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "βαθμίδες"
+      ]
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "κολυμβήθρας"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "μετά το 469",
+        "περί το 553/4"
+      ],
+      "LOCATION": [
+        "Κω"
+      ],
+      "CONTEXT": [
+        "ναός",
+        "βαπτιστήριο"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [
+        "Λιμένας Κω"
+      ],
+      "CONTEXT": [
+        "Αγορά"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [
+        "Κω"
+      ],
+      "CONTEXT": [
+        "αρχαιολογικός χώρος της αρχαίας αγοράς",
+        "λιμένος",
+        "διοικητικό και εμπορικό κέντρο",
+        "λιμενικές εγκαταστάσεις"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "1933"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ιερά",
+        "οικίες"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "τα ιερά της Αφροδίτης και του Ηρακλή"
+      ],
+      "PERIOD": [],
+      "LOCATION": [
+        "αγορά",
+        "πόλης",
+        "Αφροδίτης",
+        "Ηρακλή",
+        "ιδιωτικών κατοικιών",
+        "αρχαίου λιμένα"
+      ],
+      "CONTEXT": [
+        "οχύρωσης",
+        "οικοδομικές νησίδες"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [
+        "λιμανιού"
+      ],
+      "CONTEXT": [
+        "οχύρωση της πόλης",
+        "βόρεια πλευρά της"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "λιθοπλίνθους"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "ορθογώνιες",
+        "τεσσάρων δόμων"
+      ]
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "πύλης",
+        "πύργο"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "4ο αι. π. Χ.",
+        "142 π. Χ."
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "τείχους"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "οχυρωματικό περίβολο",
+        "τείχος",
+        "τείχος της πόλης",
+        "ναούς",
+        "καταστήματα"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "τείχους του λιμένος",
+        "τείχους της πόλης"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "2ου αι. π. Χ."
+      ],
+      "LOCATION": [
+        "λιμένος"
+      ],
+      "CONTEXT": [
+        "Ιερό του Λιμένος",
+        "διπλό ιερό"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Αφροδίτη"
+      ],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "τεχνητό ανάχωμα",
+        "στοές"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "ναούς",
+        "προπύλαια"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "δωρικού ρυθμού",
+        "πρόστυλους",
+        "τετράστυλους",
+        "με τέσσερις κίονες στην πρόσοψη",
+        "ιωνικού ρυθμού"
+      ]
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "469 μ. Χ."
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "κτηρίου των θερμών",
+        "παλαιοχριστιανικής βασιλικής",
+        "αρχαίου ιερού"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "τέμενος του Ηρακλέους"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ναός"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "ψηφιδωτά δάπεδα"
+      ],
+      "PERIOD": [
+        "2ο - 3ο αι. μ. Χ."
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "περιστύλιο",
+        "δωμάτια"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Ηρακλή"
+      ],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "τμήματος επιγραφής",
+        "τμήματος αγάλματος"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ιερό του Ηρακλή",
+        "ναού του ήρωα"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [
+        "λεοντής"
+      ],
+      "PERSON": [
+        "Ηρακλή"
+      ],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "Στοά του λιμένος"
+      ],
+      "PERIOD": [
+        "τέλη του 4ου με αρχές 3ου αι. π. Χ."
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ορθογώνια καταστήματα"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "ρωμαϊκούς χρόνους"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "στοά"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "469 μ. Χ."
+      ],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "τραπεζοφόρο",
+        "χάλκινα αγαλμάτια",
+        "αντικείμενα"
+      ],
+      "PERIOD": [],
+      "LOCATION": [
+        "Μουσείο Κω"
+      ],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Μαρσύα"
+      ],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "τέλη του 5ου με αρχές 6ου αι. μ. Χ."
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "τρίκλιτη βασιλική",
+        "νάρθηκα",
+        "αίθριο",
+        "βαπτιστήριο"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "τέλη του 4ου αι. π. Χ."
+      ],
+      "LOCATION": [
+        "αγορά"
+      ],
+      "CONTEXT": [
+        "τειχισμένη πόλη",
+        "στοές",
+        "εσωτερική αυλή"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "κτίριο",
+        "τείχος της πόλης",
+        "καταστήματα"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "αγοράς",
+        "αγοράς",
+        "ιπποδάμειου ρυμοτομικού συστήματος",
+        "οικοδομικές νησίδες",
+        "οικίες",
+        "καταστήματα"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "ρωμαϊκή"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "ερείπια",
+        "σπίτια"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [
+        "Κω"
+      ],
+      "CONTEXT": [
+        "Ρωμαϊκό ωδείο"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [
+        "Κω"
+      ],
+      "CONTEXT": [
+        "ρωμαϊκό ωδείο"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [
+        "Casa Romana"
+      ],
+      "CONTEXT": [
+        "ρωμαϊκής οικίας",
+        "αρχαίου θεάτρου"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [
+        "Κώων"
+      ],
+      "CONTEXT": [
+        "ωδείο",
+        "δημόσιου οικοδομήματος",
+        "βουλευτήριο"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "1ο-2ο αι. μ. Χ."
+      ],
+      "LOCATION": [
+        "Κω"
+      ],
+      "CONTEXT": [
+        "ωδείο",
+        "Γερουσίας"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "οικοδόμημα"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [
+        "τοιχοποιίας"
+      ],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "κοίλο",
+        "προσανατολισμένο",
+        "θολωτές",
+        "χυτής"
+      ]
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [
+        "μαρμάρινων"
+      ],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "κερκίδες",
+        "κλίμακες"
+      ]
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "κοίλο",
+        "στοές",
+        "δωματίων"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": [
+        "ασυνήθιστη μορφή ακανόνιστου πενταγώνου"
+      ]
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "παρόδους"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "μαρμαροθέτημα",
+        "ψηφιδωτά δάπεδα"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [
+        "μαρμάρο"
+      ],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "μαρμάρινα αγάλματα"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "εσωτερικές στοές του ωδείου",
+        "κόγχες"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [
+        "Αρχαιολογικό Μουσείο της Κω"
+      ],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Ιπποκράτη"
+      ],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "ωδείου"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "1929",
+        "1994-1999"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "ωδείου"
+      ],
+      "PERIOD": [],
+      "LOCATION": [
+        "Αιγαιακών Σπουδών"
+      ],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [
+        "νησιού"
+      ],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "Βωμός"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Διονύσου"
+      ],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "βωμός",
+        "βωμού"
+      ],
+      "PERIOD": [
+        "2ο αι. π. Χ."
+      ],
+      "LOCATION": [
+        "Κω",
+        "Περγάμου"
+      ],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Διονύσου",
+        "βασιλέων"
+      ],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "142 μ. Χ."
+      ],
+      "LOCATION": [],
+      "CONTEXT": [
+        "βωμός"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "Αρχιτεκτονικά μέλη"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Ιωαννίτες ιππότες"
+      ],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "βωμού",
+        "θρανίο",
+        "τράπεζα του βωμού"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "χαμηλή βαθμίδα",
+        "πρόθυση"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "Ανάγλυφη ζωφόρος"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "βωμού"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "βωμό"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "βωμού",
+        "υπερυψωμένο θρανίο"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "ζωφόρου",
+        "ζωφόρος"
+      ],
+      "PERIOD": [
+        "δεύτερο μισό του 2ου αιώνα π. Χ."
+      ],
+      "LOCATION": [
+        "Κάστρο της Κω",
+        "Κω"
+      ],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Αμαζονομαχίας",
+        "Διονυσιακού θιάσου",
+        "σατύρους",
+        "μαινάδες",
+        "παπποσειληνούς"
+      ],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "βωμό",
+        "ορθογώνιο κρηπίδωμα",
+        "κεκλιμένο επίπεδο ανόδου",
+        "εγκάρσιος τοίχος"
+      ],
+      "MATERIAL": [
+        "αργολιθοδομή"
+      ],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [
+        "βάθρα αγαλμάτων",
+        "βάθρο αγάλματος"
+      ],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [
+        "αρχαιολογικός χώρος του βωμού του Διονύσου",
+        "βωμό",
+        "δωρικό ναό εν παραστάσι",
+        "ορθογώνιες κατασκευές",
+        "παλαιότερος βωμός"
+      ],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Διονύσου",
+        "Διόνυσο"
+      ],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [
+        "αρχές της δεκαετίας του 1930"
+      ],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [],
+      "FEATURE": []
+    },
+    {
+      "ARTEFACT": [],
+      "PERIOD": [],
+      "LOCATION": [],
+      "CONTEXT": [],
+      "MATERIAL": [],
+      "SPECIES": [],
+      "PERSON": [
+        "Ν. Σταμπολίδη"
+      ],
+      "FEATURE": []
+    }
+  ],
+  "raw_responses": [
+    "{\n  \"LOCATION\": [\n    \"ΛΥΚΑΙΟΥ ΟΡΟΥΣ\"\n  ],\n  \"PERIOD\": [\n    \"2017-2019\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"Βωμό\"\n  ],\n  \"PERIOD\": [\n    \"Πρωτοελλαδικής και Μεσοελλαδικής περιόδου (3200/3000 – 1600 π.Χ.)\"\n  ],\n  \"LOCATION\": [],\n  \"CONTEXT\": [],\n  \"MATERIAL\": [],\n  \"SPECIES\": [],\n  \"PERSON\": [],\n  \"FEATURE\": []\n}",
+    "{\n  \"ARTEFACT\": [\n    \"κυλίκων\",\n    \"ειδωλίων\"\n  ],\n  \"SPECIES\": [\n    \"ζωόμορφων\",\n    \"ανθρωπόμορφων\"\n  ],\n  \"MATERIAL\": [\n    \"καμένων ζωικών οστών\"\n  ]\n}",
+    "{\n  \"PERIOD\": [\n    \"πρωτοελλαδικά\",\n    \"μεσοελλαδικά\"\n  ],\n  \"ARTEFACT\": [\n    \"χρηστικά αγγεία\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"αγγεία πόσεως\",\n    \"κύλικες\",\n    \"σκύφοι\",\n    \"πήλινα ειδώλια\",\n    \"καμένα οστά ζώων\"\n  ],\n  \"PERIOD\": [\n    \"μυκηναϊκή περίοδο\"\n  ],\n  \"CONTEXT\": [\n    \"ιερό\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"αρχαίων νομισμάτων\"\n  ],\n  \"CONTEXT\": [\n    \"Βωμό\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"αργυρές κοπές\"\n  ],\n  \"PERIOD\": [\n    \"από το β' μισό του 6ου έως τον 4ο αι. π.Χ.\"\n  ]\n}",
+    "{\n  \"PERIOD\": [\n    \"4ου αι. π.Χ.\",\n    \"ύστερους ρωμαϊκούς – πρώιμους βυζαντινούς χρόνους\"\n  ],\n  \"CONTEXT\": [\n    \"Στοάς\",\n    \"μικρότερο κτίριο\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"Στοάς\",\n    \"αναλημματικού τοίχου\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"κεραμική\"\n  ],\n  \"PERIOD\": [\n    \"βυζαντινών χρόνων\"\n  ],\n  \"LOCATION\": [\n    \"Στοάς\"\n  ],\n  \"PERSON\": [\n    \"Κ. Κουρουνιώτης\"\n  ],\n  \"CONTEXT\": [\n    \"Ιωνικό ημικυκλικό οικοδόμημα\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"δωρικού κιονόκρανου\",\n    \"βάση αγάλματος\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"περιρραντήριο\",\n    \"αρχιτεκτονικά μέλη\",\n    \"τμήμα τοίχου\",\n    \"θεμέλια τοίχου\"\n  ],\n  \"CONTEXT\": [\n    \"Στοάς\",\n    \"Διοικητικού κτιρίου/Ξενώνα\",\n    \"Ιερό του Πανός\"\n  ],\n  \"MATERIAL\": [\n    \"λίθους\",\n    \"λιθόπλινθους\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"Οἰκίας τῶν Θρανίων\"\n  ],\n  \"LOCATION\": [\n    \"Χῶρος 1\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"εὑρήματα\"\n  ],\n  \"CONTEXT\": [\n    \"θυραίου ἀνοίγματος\",\n    \"Χῶρο 2\",\n    \"δυτικὸ τοῖχο\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"διπλοὶ πελέκεις\",\n    \"μικρογραφικοί\",\n    \"πυρῆνες κεράτων\",\n    \"ψῆφοι\",\n    \"περιδεραίων\",\n    \"ὁμοιώματα τρίτωνος καὶ ναυτίλου\",\n    \"ψῆφος\"\n  ],\n  \"MATERIAL\": [\n    \"μπρούντζινο ἔλασμα\",\n    \"λεπτὸ ἔλασμα μπρούντζου\",\n    \"φαγεντιανή\",\n    \"ὀρεία κρύσταλλο\",\n    \"ἐρυθροῦ νήματος\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"ἐνεπίγραφο θραῦσμα ὁμοιώματος τρίτωνα\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"ἐπιγραφή\",\n    \"συλλαβογράμματα\",\n    \"ἰδεόγραμμα\"\n  ],\n  \"MATERIAL\": [\n    \"μέλανι\"\n  ],\n  \"CONTEXT\": [\n    \"κτιρίου\"\n  ]\n}",
+    "```json\n{\n  \"ARTEFACT\": [\n    \"ανάγλυφη στήλη\"\n  ],\n  \"FEATURE\": [\n    \"ανάγλυφη\"\n  ],\n  \"PERSON\": [\n    \"Κυβέλης\"\n  ]\n}\n```",
+    "{\n  \"ARTEFACT\": [\n    \"κεραμίδες\"\n  ],\n  \"CONTEXT\": [\n    \"ναΐσκου\",\n    \"παραστάδες\",\n    \"επιστύλιο\",\n    \"γείσο\"\n  ],\n  \"FEATURE\": [\n    \"ηγεμόνες καλυπτήρες\"\n  ]\n}",
+    "{\n  \"FEATURE\": [\n    \"ένθρονη\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"χειριδωτό χιτώνα\",\n    \"ιμάτιο\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"ιματίου\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"κυλινδρικό πόλο\"\n  ]\n}",
+    "{\n  \"FEATURE\": [\n    \"χωρίζονται στη μέση\",\n    \"μακριούς πλοκάμους\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"τύμπανο\",\n    \"φιάλη\"\n  ],\n  \"SPECIES\": [\n    \"λιονταράκι\",\n    \"σκύμνον\"\n  ]\n}",
+    "{\n  \"PERIOD\": [\n    \"πρωτοελλαδικὴ\"\n  ],\n  \"LOCATION\": [\n    \"Ραμνοῦντος\"\n  ],\n  \"CONTEXT\": [\n    \"ἀκρόπολη\"\n  ]\n}",
+    "{\n  \"PERIOD\": [\n    \"ΠΡΩΤΟΕΛΛΑΔΙΚΗ ΠΕΡΙΟΔΟ\"\n  ],\n  \"LOCATION\": [\n    \"ΡΑΜΝΟΥΣ\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"μονόχρωμου ἡμισφαιρικοῦ σκύφου μὲ δακτυλιόσχημη βάση\"\n  ],\n  \"PERIOD\": [\n    \"Νεολιθικὴ ἐποχὴ\",\n    \"ἀρχαιότερη φάση\",\n    \"ἀρχαιότερης Νεολιθικῆς\"\n  ],\n  \"LOCATION\": [\n    \"Ραμνοῦντος\",\n    \"ΝΑ. πλαγιὰ τοῦ λόφου\"\n  ],\n  \"CONTEXT\": [\n    \"παραλιακὴ ἀκρόπολη\",\n    \"ἱεροῦ της Ἀφροδίτης Ἡγεμόνης\"\n  ],\n  \"MATERIAL\": [],\n  \"SPECIES\": [],\n  \"PERSON\": [\n    \"Βασιλείου Πετράκου\"\n  ],\n  \"FEATURE\": []\n}",
+    "{\n  \"ARTEFACT\": [\n    \"ἀνθρωπόμορφα εἰδώλια\"\n  ],\n  \"PERIOD\": [\n    \"Νεολιθικῆς περιόδους\"\n  ],\n  \"LOCATION\": [\n    \"ΝΑ. πλαγιᾶς τῆς παραλιακῆς ἀκρόπολης\"\n  ],\n  \"MATERIAL\": [\n    \"λίθινα\"\n  ]\n}",
+    "{\n  \"PERSON\": [\n    \"Χριστός\"\n  ],\n  \"LOCATION\": [\n    \"Ιερουσαλήμ\",\n    \"Κάλυμνος\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [],\n  \"PERIOD\": [\n    \"παλαιοχριστιανική\"\n  ],\n  \"LOCATION\": [\n    \"Ιερουσαλήμ\",\n    \"Λιμνιώτισσα\",\n    \"Χώρας Καλύμνου\",\n    \"Πάνορμο\"\n  ],\n  \"CONTEXT\": [\n    \"Χριστός της Ιερουσαλήμ\",\n    \"βασιλική\"\n  ],\n  \"MATERIAL\": [],\n  \"SPECIES\": [],\n  \"PERSON\": [],\n  \"FEATURE\": []\n}",
+    "{\n  \"ARTEFACT\": [],\n  \"PERIOD\": [\n    \"παλαιοχριστιανική\",\n    \"προχριστιανικούς χρόνους\"\n  ],\n  \"LOCATION\": [\n    \"Ιερουσαλήμ\",\n    \"Δηλίου Απόλλωνος\",\n    \"Καλύμνου\"\n  ],\n  \"CONTEXT\": [\n    \"βασιλική του Χριστού της Ιερουσαλήμ\",\n    \"τέμενος του Δηλίου Απόλλωνος\"\n  ],\n  \"MATERIAL\": [],\n  \"SPECIES\": [],\n  \"PERSON\": [\n    \"Απόλλων\"\n  ],\n  \"FEATURE\": []\n}",
+    "{\n  \"LOCATION\": [\n    \"Καλύμνου\"\n  ],\n  \"CONTEXT\": [\n    \"χώρος\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"ναοί\",\n    \"Θέατρο\",\n    \"Γυμνάσιο\",\n    \"Βουλευτήριο\"\n  ],\n  \"PERSON\": [\n    \"Απόλλωνα\",\n    \"Ασκληπιού\"\n  ]\n}",
+    "{\n  \"PERIOD\": [\n    \"μετά από τους διωγμούς\"\n  ],\n  \"PERSON\": [\n    \"Ρωμαίων αυτοκρατόρων\"\n  ],\n  \"CONTEXT\": [\n    \"Ιερού\"\n  ]\n}",
+    "{\n  \"PERIOD\": [\n    \"5ο αι. μ. Χ.\",\n    \"6ου αι.\"\n  ],\n  \"LOCATION\": [\n    \"Αγία Σοφία\"\n  ],\n  \"CONTEXT\": [\n    \"βασιλική\",\n    \"βασιλική\"\n  ]\n}",
+    "{\n  \"PERIOD\": [\n    \"Τον 7ο αι.\"\n  ]\n}",
+    "{\n  \"LOCATION\": [\n    \"Ιερουσαλήμ\"\n  ],\n  \"PERSON\": [\n    \"Ch. Newton\",\n    \"Μ. Serge\"\n  ],\n  \"CONTEXT\": [\n    \"βασιλική του Χριστού\"\n  ],\n  \"PERIOD\": [\n    \"1937\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"ιερού βήματος\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"αρχιτεκτονικά μέλη\",\n    \"ενεπίγραφοι δόμοι\"\n  ],\n  \"CONTEXT\": [\n    \"αρχαίου ιερού του Δηλίου Απόλλωνα\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [],\n  \"PERIOD\": [],\n  \"LOCATION\": [],\n  \"CONTEXT\": [\n    \"κεντρικό κλίτος\",\n    \"νότιο\"\n  ],\n  \"MATERIAL\": [\n    \"μαρμάρινες\"\n  ],\n  \"SPECIES\": [\n    \"ζώα\"\n  ],\n  \"PERSON\": [],\n  \"FEATURE\": [\n    \"ψηφιδωτή σύνθεση\"\n  ]\n}",
+    "{\n  \"LOCATION\": [\n    \"Αντιμάχειας\"\n  ],\n  \"CONTEXT\": [\n    \"Ναός Αγίου Νικολάου κάστρου Αντιμάχειας\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"ναός\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"ναού\",\n    \"αψίδα\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"πλευρικούς τοίχους\",\n    \"πύργου\",\n    \"«αρχικού» καστέλλου\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"πυλίδα\",\n    \"παράθυρο\",\n    \"τοιχογραφημένη επιφάνεια\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"Η καμάρα\",\n    \"το τεταρτοσφαίριο της αψίδας\"\n  ],\n  \"MATERIAL\": [\n    \"πωρόλιθους\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"πωρόλιθοι\",\n    \"περιθώριο\"\n  ],\n  \"FEATURE\": [\n    \"λοξότμητες ακμές\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"βησάλων\"\n  ],\n  \"FEATURE\": [\n    \"επιμελημένη\",\n    \"λαξευτούς\"\n  ],\n  \"MATERIAL\": [\n    \"αργολιθοδομή\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"μαρμαρόπλακα\",\n    \"οικόσημα\"\n  ],\n  \"PERSON\": [\n    \"Μ. Μαγίστρου Fabrizio del Caretto\",\n    \"ιπποτών\"\n  ],\n  \"CONTEXT\": [\n    \"πύλη\",\n    \"κυκλικού προμαχώνα\"\n  ],\n  \"MATERIAL\": [\n    \"μαρμαρόπλακα\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"οικόσημο\"\n  ],\n  \"CONTEXT\": [\n    \"ναού\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"ναού\"\n  ],\n  \"FEATURE\": [\n    \"τοιχογραφίες\"\n  ]\n}",
+    "{\n  \"FEATURE\": [\n    \"καμάρα\",\n    \"κατά μήκος άξονα\",\n    \"ταινία\",\n    \"επτά συμπλεκόμενους τετράλοβους ρόμβους\",\n    \"εγγεγραμμένα\",\n    \"στηθάρια\",\n    \"ειλητάρια\",\n    \"στάση τριών τετάρτων\"\n  ],\n  \"PERSON\": [\n    \"Προφητών\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"κοσμήματος\"\n  ],\n  \"FEATURE\": [\n    \"Αμφίπλευρα\",\n    \"σκηνές Δωδεκαόρτου\",\n    \"παράσταση της Κοιμήσεως της Θεοτόκου\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"«κιονοστήρικτα» τόξα\"\n  ],\n  \"PERSON\": [\n    \"Αγ. Χριστόφορος\"\n  ]\n}",
+    "{\n  \"PERIOD\": [\n    \"πρώτες δεκαετίες του 16ου αι.\",\n    \"προ του 1688\"\n  ],\n  \"CONTEXT\": [\n    \"ναός\",\n    \"κάστρου\"\n  ],\n  \"LOCATION\": [\n    \"Αγ. Νικολάου\",\n    \"Ι. Μητροπόλεως Κω\",\n    \"Αγ. Ν. Αντιμαχείας\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"ναός\"\n  ]\n}",
+    "{\n  \"LOCATION\": [\n    \"Βασιλική αγίου Γαβριήλ\"\n  ]\n}",
+    "{\n  \"LOCATION\": [\n    \"πόλεως Κω\",\n    \"Κω- Αγίου Φωκά\",\n    \"Ψαλίδι\"\n  ],\n  \"CONTEXT\": [\n    \"παλαιοχριστιανικού ναού του Αγίου Γαβριήλ\"\n  ],\n  \"PERSON\": [\n    \"Αγίου Γαβριήλ\"\n  ]\n}",
+    "{\n  \"PERIOD\": [\n    \"4ο αι.\",\n    \"6ο αι.\"\n  ],\n  \"CONTEXT\": [\n    \"τάφου μάρτυρος\",\n    \"χριστιανικό τρίκογχο οικοδόμημα\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"τρικλίτη βασιλική\",\n    \"νάρθηκας\",\n    \"κεντρικό τρούλο\",\n    \"τέσσερις κίονες\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"βασιλικής\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"βασιλική\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"βασιλικής\",\n    \"βαπτιστήριο\"\n  ]\n}",
+    "```json\n{\n  \"CONTEXT\": [\n    \"προαύλιος ή εξώτερος οίκος του βαπτίσματος\",\n    \"νάρθηκα του ναού\"\n  ]\n}\n```",
+    "{\n  \"FEATURE\": [\n    \"τετραγώνου σχήματος\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"είσοδος\"\n  ]\n}",
+    "{\n  \"FEATURE\": [\n    \"εσωτερικών γωνιών\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"κίονες\",\n    \"τυφλό ημισφαιρικό τρούλλο\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"φωτιστηρίου\",\n    \"κολυμβήθρα του βαπτίσματος\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"κεραιών του σταυρού\",\n    \"σταυρού\",\n    \"βαπτιζομένων\"\n  ],\n  \"CONTEXT\": [\n    \"κολυμβήθρας\",\n    \"κολυμβήθρα\"\n  ],\n  \"FEATURE\": [\n    \"βαθμίδες\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"κολυμβήθρας\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"ναός\",\n    \"βαπτιστήριο\"\n  ],\n  \"PERIOD\": [\n    \"μετά το 469\",\n    \"περί το 553/4\"\n  ],\n  \"LOCATION\": [\n    \"Κω\"\n  ]\n}",
+    "{\n  \"LOCATION\": [\n    \"Λιμένας Κω\"\n  ],\n  \"CONTEXT\": [\n    \"Αγορά\"\n  ]\n}",
+    "{\n  \"LOCATION\": [\n    \"Κω\"\n  ],\n  \"CONTEXT\": [\n    \"αρχαιολογικός χώρος της αρχαίας αγοράς\",\n    \"λιμένος\",\n    \"διοικητικό και εμπορικό κέντρο\",\n    \"λιμενικές εγκαταστάσεις\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"ιερά\",\n    \"οικίες\"\n  ],\n  \"PERIOD\": [\n    \"1933\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"τα ιερά της Αφροδίτης και του Ηρακλή\"\n  ],\n  \"LOCATION\": [\n    \"αγορά\",\n    \"πόλης\",\n    \"Αφροδίτης\",\n    \"Ηρακλή\",\n    \"ιδιωτικών κατοικιών\",\n    \"αρχαίου λιμένα\"\n  ],\n  \"CONTEXT\": [\n    \"οχύρωσης\",\n    \"οικοδομικές νησίδες\"\n  ]\n}",
+    "{\n  \"LOCATION\": [\n    \"λιμανιού\"\n  ],\n  \"CONTEXT\": [\n    \"οχύρωση της πόλης\",\n    \"βόρεια πλευρά της\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"λιθοπλίνθους\"\n  ],\n  \"FEATURE\": [\n    \"ορθογώνιες\",\n    \"τεσσάρων δόμων\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [],\n  \"PERIOD\": [],\n  \"LOCATION\": [],\n  \"CONTEXT\": [],\n  \"MATERIAL\": [],\n  \"SPECIES\": [],\n  \"PERSON\": [],\n  \"FEATURE\": []\n}",
+    "{\n  \"CONTEXT\": [\n    \"πύλης\",\n    \"πύργο\"\n  ]\n}",
+    "{\n  \"PERIOD\": [\n    \"4ο αι. π. Χ.\",\n    \"142 π. Χ.\"\n  ],\n  \"CONTEXT\": [\n    \"τείχους\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"οχυρωματικό περίβολο\",\n    \"τείχος\",\n    \"τείχος της πόλης\",\n    \"ναούς\",\n    \"καταστήματα\"\n  ]\n}",
+    "```json\n{\n  \"CONTEXT\": [\n    \"τείχους του λιμένος\",\n    \"τείχους της πόλης\"\n  ]\n}\n```",
+    "{\n  \"LOCATION\": [\n    \"λιμένος\"\n  ],\n  \"CONTEXT\": [\n    \"Ιερό του Λιμένος\",\n    \"διπλό ιερό\"\n  ],\n  \"PERIOD\": [\n    \"2ου αι. π. Χ.\"\n  ],\n  \"PERSON\": [\n    \"Αφροδίτη\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"τεχνητό ανάχωμα\",\n    \"στοές\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"ναούς\",\n    \"προπύλαια\"\n  ],\n  \"FEATURE\": [\n    \"δωρικού ρυθμού\",\n    \"πρόστυλους\",\n    \"τετράστυλους\",\n    \"με τέσσερις κίονες στην πρόσοψη\",\n    \"ιωνικού ρυθμού\"\n  ]\n}",
+    "{\n  \"PERIOD\": [\n    \"469 μ. Χ.\"\n  ],\n  \"CONTEXT\": [\n    \"κτηρίου των θερμών\",\n    \"παλαιοχριστιανικής βασιλικής\",\n    \"αρχαίου ιερού\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"τέμενος του Ηρακλέους\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"ναός\"\n  ]\n}",
+    "{\n  \"PERIOD\": [\n    \"2ο - 3ο αι. μ. Χ.\"\n  ],\n  \"CONTEXT\": [\n    \"περιστύλιο\",\n    \"δωμάτια\"\n  ],\n  \"ARTEFACT\": [\n    \"ψηφιδωτά δάπεδα\"\n  ],\n  \"PERSON\": [\n    \"Ηρακλή\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"τμήματος επιγραφής\",\n    \"τμήματος αγάλματος\"\n  ],\n  \"CONTEXT\": [\n    \"ιερό του Ηρακλή\",\n    \"ναού του ήρωα\"\n  ],\n  \"SPECIES\": [\n    \"λεοντής\"\n  ],\n  \"PERSON\": [\n    \"Ηρακλή\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"Στοά του λιμένος\"\n  ],\n  \"PERIOD\": [\n    \"τέλη του 4ου με αρχές 3ου αι. π. Χ.\"\n  ],\n  \"CONTEXT\": [\n    \"ορθογώνια καταστήματα\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"στοά\"\n  ],\n  \"PERIOD\": [\n    \"ρωμαϊκούς χρόνους\"\n  ]\n}",
+    "{\n  \"PERIOD\": [\n    \"469 μ. Χ.\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"τραπεζοφόρο\",\n    \"χάλκινα αγαλμάτια\",\n    \"αντικείμενα\"\n  ],\n  \"PERSON\": [\n    \"Μαρσύα\"\n  ],\n  \"LOCATION\": [\n    \"Μουσείο Κω\"\n  ]\n}",
+    "{\n  \"PERIOD\": [\n    \"τέλη του 5ου με αρχές 6ου αι. μ. Χ.\"\n  ],\n  \"CONTEXT\": [\n    \"τρίκλιτη βασιλική\",\n    \"νάρθηκα\",\n    \"αίθριο\",\n    \"βαπτιστήριο\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [],\n  \"PERIOD\": [\n    \"τέλη του 4ου αι. π. Χ.\"\n  ],\n  \"LOCATION\": [\n    \"αγορά\"\n  ],\n  \"CONTEXT\": [\n    \"τειχισμένη πόλη\",\n    \"στοές\",\n    \"εσωτερική αυλή\"\n  ],\n  \"MATERIAL\": [],\n  \"SPECIES\": [],\n  \"PERSON\": [],\n  \"FEATURE\": []\n}",
+    "{\n  \"CONTEXT\": [\n    \"κτίριο\",\n    \"τείχος της πόλης\",\n    \"καταστήματα\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"αγοράς\",\n    \"αγοράς\",\n    \"ιπποδάμειου ρυμοτομικού συστήματος\",\n    \"οικοδομικές νησίδες\",\n    \"οικίες\",\n    \"καταστήματα\"\n  ],\n  \"ARTEFACT\": [],\n  \"PERIOD\": [],\n  \"LOCATION\": [],\n  \"MATERIAL\": [],\n  \"SPECIES\": [],\n  \"PERSON\": [],\n  \"FEATURE\": []\n}",
+    "{\n  \"PERIOD\": [\n    \"ρωμαϊκή\"\n  ],\n  \"CONTEXT\": [\n    \"ερείπια\",\n    \"σπίτια\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"Ρωμαϊκό ωδείο\"\n  ],\n  \"LOCATION\": [\n    \"Κω\"\n  ]\n}",
+    "```json\n{\n  \"LOCATION\": [\n    \"Κω\"\n  ],\n  \"CONTEXT\": [\n    \"ρωμαϊκό ωδείο\"\n  ]\n}\n```",
+    "{\n  \"CONTEXT\": [\n    \"ρωμαϊκής οικίας\",\n    \"αρχαίου θεάτρου\"\n  ],\n  \"LOCATION\": [\n    \"Casa Romana\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"ωδείο\",\n    \"δημόσιου οικοδομήματος\",\n    \"βουλευτήριο\"\n  ],\n  \"LOCATION\": [\n    \"Κώων\"\n  ]\n}",
+    "{\n  \"PERIOD\": [\n    \"1ο-2ο αι. μ. Χ.\"\n  ],\n  \"LOCATION\": [\n    \"Κω\"\n  ],\n  \"CONTEXT\": [\n    \"ωδείο\",\n    \"Γερουσίας\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [],\n  \"PERIOD\": [],\n  \"LOCATION\": [],\n  \"CONTEXT\": [\n    \"οικοδόμημα\"\n  ],\n  \"MATERIAL\": [],\n  \"SPECIES\": [],\n  \"PERSON\": [],\n  \"FEATURE\": []\n}",
+    "{\n  \"FEATURE\": [\n    \"κοίλο\",\n    \"προσανατολισμένο\",\n    \"θολωτές\",\n    \"χυτής\"\n  ],\n  \"MATERIAL\": [\n    \"τοιχοποιίας\"\n  ]\n}",
+    "{\n  \"MATERIAL\": [\n    \"μαρμάρινων\"\n  ],\n  \"FEATURE\": [\n    \"κερκίδες\",\n    \"κλίμακες\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"κοίλο\",\n    \"στοές\",\n    \"δωματίων\"\n  ]\n}",
+    "{\n  \"FEATURE\": [\n    \"ασυνήθιστη μορφή ακανόνιστου πενταγώνου\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"παρόδους\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"μαρμαροθέτημα\",\n    \"ψηφιδωτά δάπεδα\"\n  ],\n  \"MATERIAL\": [\n    \"μαρμάρο\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"μαρμάρινα αγάλματα\"\n  ],\n  \"CONTEXT\": [\n    \"εσωτερικές στοές του ωδείου\",\n    \"κόγχες\"\n  ]\n}",
+    "{\n  \"PERSON\": [\n    \"Ιπποκράτη\"\n  ],\n  \"LOCATION\": [\n    \"Αρχαιολογικό Μουσείο της Κω\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"ωδείου\"\n  ],\n  \"PERIOD\": [],\n  \"LOCATION\": [],\n  \"CONTEXT\": [],\n  \"MATERIAL\": [],\n  \"SPECIES\": [],\n  \"PERSON\": []\n}",
+    "{\n  \"PERIOD\": [\n    \"1929\",\n    \"1994-1999\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"ωδείου\"\n  ],\n  \"PERIOD\": [],\n  \"LOCATION\": [\n    \"Αιγαιακών Σπουδών\"\n  ],\n  \"CONTEXT\": [],\n  \"MATERIAL\": [],\n  \"SPECIES\": [],\n  \"PERSON\": []\n}",
+    "{\n  \"ARTEFACT\": [],\n  \"PERIOD\": [],\n  \"LOCATION\": [\n    \"νησιού\"\n  ],\n  \"CONTEXT\": [],\n  \"MATERIAL\": [],\n  \"SPECIES\": [],\n  \"PERSON\": [],\n  \"FEATURE\": []\n}",
+    "{\n  \"CONTEXT\": [\n    \"Βωμός\"\n  ],\n  \"PERSON\": [\n    \"Διονύσου\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"βωμός\",\n    \"βωμού\"\n  ],\n  \"PERIOD\": [\n    \"2ο αι. π. Χ.\"\n  ],\n  \"LOCATION\": [\n    \"Κω\",\n    \"Περγάμου\"\n  ],\n  \"PERSON\": [\n    \"Διονύσου\",\n    \"βασιλέων\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"βωμός\"\n  ],\n  \"PERIOD\": [\n    \"142 μ. Χ.\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"Αρχιτεκτονικά μέλη\"\n  ],\n  \"PERSON\": [\n    \"Ιωαννίτες ιππότες\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"βωμού\",\n    \"θρανίο\",\n    \"τράπεζα του βωμού\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"χαμηλή βαθμίδα\",\n    \"πρόθυση\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"Ανάγλυφη ζωφόρος\"\n  ],\n  \"CONTEXT\": [\n    \"βωμού\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"βωμό\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"βωμού\",\n    \"υπερυψωμένο θρανίο\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"ζωφόρου\",\n    \"ζωφόρος\"\n  ],\n  \"PERIOD\": [\n    \"δεύτερο μισό του 2ου αιώνα π. Χ.\"\n  ],\n  \"LOCATION\": [\n    \"Κάστρο της Κω\",\n    \"Κω\"\n  ],\n  \"PERSON\": [\n    \"Αμαζονομαχίας\",\n    \"Διονυσιακού θιάσου\",\n    \"σατύρους\",\n    \"μαινάδες\",\n    \"παπποσειληνούς\"\n  ]\n}",
+    "{\n  \"CONTEXT\": [\n    \"βωμό\",\n    \"ορθογώνιο κρηπίδωμα\",\n    \"κεκλιμένο επίπεδο ανόδου\",\n    \"εγκάρσιος τοίχος\"\n  ],\n  \"MATERIAL\": [\n    \"αργολιθοδομή\"\n  ]\n}",
+    "{\n  \"ARTEFACT\": [\n    \"βάθρα αγαλμάτων\",\n    \"βάθρο αγάλματος\"\n  ],\n  \"CONTEXT\": [\n    \"αρχαιολογικός χώρος του βωμού του Διονύσου\",\n    \"βωμό\",\n    \"δωρικό ναό εν παραστάσι\",\n    \"ορθογώνιες κατασκευές\",\n    \"παλαιότερος βωμός\"\n  ],\n  \"PERSON\": [\n    \"Διονύσου\",\n    \"Διόνυσο\"\n  ]\n}",
+    "{\n  \"PERIOD\": [\n    \"αρχές της δεκαετίας του 1930\"\n  ]\n}",
+    "{\n  \"PERSON\": [\n    \"Ν. Σταμπολίδη\"\n  ]\n}"
+  ]
+}

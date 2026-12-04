@@ -144,6 +144,8 @@ parser.add_argument("--bootstrap-only", action="store_true", help="Skip training
 parser.add_argument("--eval-only", action="store_true", help="Skip training and evaluate the saved best model adapter.")
 parser.add_argument("--adapter-path", type=str, default=None, help="Path to adapter checkpoint (used with --bootstrap-only or --eval-only).")
 parser.add_argument("--output-dir", type=str, default=str(Path("logs/gliner2_eval_artifacts").absolute()), help="Directory to save evaluation artifacts.")
+parser.add_argument("--threshold", type=float, default=0.8, help="Confidence threshold used with --eval-only or --bootstrap-only.")
+parser.add_argument("--seed", type=int, default=42, help="Random seed for training initialization and shuffling.")
 parser.add_argument("--no-wandb", action="store_true", help="Explicitly disable WandB logging.")
 args, _ = parser.parse_known_args()
 
@@ -316,17 +318,22 @@ for ds_name, ds in {"train": train_split, "val": val_split, "test": test_split}.
 # ## Hyperparameter & Architecture Configuration
 
 # %%
-experiment_name = f"gliner2_archaeo_lora_{datetime.now().strftime('%Y%m%d_%H%M')}"
+experiment_name = f"gliner2_archaeo_lora_{datetime.now().strftime('%Y%m%d_%H%M')}_seed{args.seed}"
 output_dir = DATA_DIR / "models" / experiment_name
 output_dir.mkdir(parents=True, exist_ok=True)
 
 num_epochs = 20
 
+random.seed(args.seed)
+torch.manual_seed(args.seed)
+if torch.cuda.is_available():
+    torch.cuda.manual_seed_all(args.seed)
+logger.info(f">>> Using random seed: {args.seed}")
 
 training_config = TrainingConfig(
     output_dir=str(output_dir),
     experiment_name=experiment_name,
-    seed=42,
+    seed=args.seed,
     
     # Hardware & Batching Stability 
     batch_size=1,
@@ -526,7 +533,7 @@ if not (args.bootstrap_only or args.eval_only):
     # Log to WandB
     log_to_wandb(zs_results, prefix="zero_shot_")
 else:
-    best_threshold = 0.8
+    best_threshold = args.threshold
     test_data_formatted = [
         (ex.text, {"entities": ex.entities, "entity_descriptions": ex.entity_descriptions}) 
         for ex in test_split

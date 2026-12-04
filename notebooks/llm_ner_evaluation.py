@@ -44,16 +44,38 @@ DATASET_REVISION = "dev"
 
 MODEL_COSTS = {
     "google/gemma-4-26b-a4b-it": {"input_per_1m_tokens": 0.07, "output_per_1m_tokens": 0.34},
+    "google/gemma-4-31b-it": {"input_per_1m_tokens": 0.20, "output_per_1m_tokens": 0.40},
     "meta-llama/llama-3.1-8b-instruct": {"input_per_1m_tokens": 0.05, "output_per_1m_tokens": 0.08},
     "qwen/qwen3-32b": {"input_per_1m_tokens": 0.08, "output_per_1m_tokens": 0.28},
+    "qwen/qwen3.5-27b": {"input_per_1m_tokens": 0.26, "output_per_1m_tokens": 2.60},
+    "qwen/qwen3.5-35b-a3b": {"input_per_1m_tokens": 0.14, "output_per_1m_tokens": 1.00},
     "ilsp/Llama-Krikri-8B-Instruct-v1.5": {"input_per_1m_tokens": 0.0, "output_per_1m_tokens": 0.0},
+    "phos-m3-14b": {"input_per_1m_tokens": 0.0, "output_per_1m_tokens": 0.0},
+    "deepseek/deepseek-v4.1-flash": {"input_per_1m_tokens": 0.30, "output_per_1m_tokens": 1.20},
+    "qwen/qwen3.8-flash": {"input_per_1m_tokens": 0.15, "output_per_1m_tokens": 0.47},
+    "qwen/qwen3.8-27b": {"input_per_1m_tokens": 0.04, "output_per_1m_tokens": 1.50},
 }
 
 MODEL_PARAMETER_COUNTS = {
     "google/gemma-4-26b-a4b-it": 26_000_000_000,
     "meta-llama/llama-3.1-8b-instruct": 8_000_000_000,
     "qwen/qwen3-32b": 32_000_000_000,
+    "qwen/qwen3.5-27b": 27_000_000_000,
+    "qwen/qwen3.5-35b-a3b": 35_000_000_000,
     "ilsp/Llama-Krikri-8B-Instruct-v1.5": 8_200_000_000,
+    "phos-m3-14b": 14_000_000_000,
+}
+
+OPENROUTER_MODEL_SPECS = {
+    "gemma": ("gemma_4_26b", "google/gemma-4-26b-a4b-it", None),
+    "gemma_31b": ("gemma_4_31b", "google/gemma-4-31b-it", {"reasoning": {"effort": "none"}}),
+    "llama": ("llama_3_1_8b", "meta-llama/llama-3.1-8b-instruct", None),
+    "qwen": ("qwen3_32b", "qwen/qwen3-32b", {"reasoning": {"effort": "none"}}),
+    "qwen35_27b": ("qwen3_5_27b", "qwen/qwen3.5-27b", {"reasoning": {"effort": "none"}}),
+    "qwen35_35b": ("qwen3_5_35b_a3b", "qwen/qwen3.5-35b-a3b", {"reasoning": {"effort": "none"}}),
+    "deepseek_v41": ("deepseek_v4_1_flash", "deepseek/deepseek-v4.1-flash", {"reasoning": {"effort": "none"}}),
+    "qwen38_flash": ("qwen3_8_flash", "qwen/qwen3.8-flash", {"reasoning": {"effort": "none"}}),
+    "qwen38_27b": ("qwen3_8_27b", "qwen/qwen3.8-27b", {"reasoning": {"effort": "none"}}),
 }
 
 PACKAGE_ROOT = Path(archaeo_ner_greek.__file__).parent
@@ -447,29 +469,50 @@ def predict_krikri(model, tokenizer, messages, max_new_tokens=2048, constrained=
     return {"text": decoded_text, "usage": usage}
 
 
-def predict_openrouter(messages, model_id="google/gemma-2-27b-it", max_tokens=2048):
+def predict_openrouter(
+    messages,
+    model_id="google/gemma-2-27b-it",
+    max_tokens=2048,
+    base_url=None,
+    api_key=None,
+    temperature=0,
+    extra_params=None,
+):
     import requests
 
-    api_key = ENV_VARS.get("OPENAI_API_KEY") or os.environ.get("OPENAI_API_KEY")
-    base_url = ENV_VARS.get("OPENAI_BASE_URL", "https://openrouter.ai/api/v1")
+    api_key = api_key or ENV_VARS.get("OPENAI_API_KEY") or os.environ.get("OPENAI_API_KEY")
+    base_url = (base_url or ENV_VARS.get("OPENAI_BASE_URL", "https://openrouter.ai/api/v1")).rstrip("/")
     if not api_key:
-        raise RuntimeError("OPENAI_API_KEY is not configured.")
+        raise RuntimeError("API key is not configured.")
 
-    response = requests.post(
-        f"{base_url}/chat/completions",
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-        },
-        json={
-            "model": model_id,
-            "messages": messages,
-            "max_tokens": max_tokens,
-            "temperature": 0,
-        },
-        timeout=180,
-    )
-    response.raise_for_status()
+    body = {
+        "model": model_id,
+        "messages": messages,
+        "max_tokens": max_tokens,
+        "temperature": temperature,
+    }
+    if extra_params:
+        body.update(extra_params)
+
+    for attempt in range(6):
+        response = requests.post(
+            f"{base_url}/chat/completions",
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+            },
+            json=body,
+            timeout=180,
+        )
+        if response.status_code in (429, 502, 503, 504) and attempt < 5:
+            retry_after = response.headers.get("Retry-After")
+            wait_s = float(retry_after) if retry_after and retry_after.replace(".", "", 1).isdigit() else (2 ** attempt)
+            LOGGER.warning("HTTP %d from %s; retrying in %.1fs...", response.status_code, model_id, wait_s)
+            time.sleep(wait_s)
+            continue
+        response.raise_for_status()
+        break
+
     payload = response.json()
     text = payload["choices"][0]["message"]["content"]
     usage = payload.get("usage", {})
@@ -507,7 +550,7 @@ def evaluate_model(model_name, model_id, predict_fn, test_df, few_shot_examples,
         elapsed = time.perf_counter() - sample_start
         return gold, parsed, result, elapsed
 
-    max_workers = 1 if "krikri" in model_name.lower() else 10
+    max_workers = 1 if "krikri" in model_name.lower() else (2 if "phos" in model_name.lower() else 10)
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as executor:
         for i, (gold, parsed, result, elapsed) in enumerate(executor.map(process_row, test_df.iterrows())):
@@ -641,34 +684,16 @@ def evaluate_models(n_samples=-1, model_name="all", output_dir=RESULTS_DIR, seed
         for shots in shots_list:
             few_shot_examples = select_few_shot_examples(train_df, k=shots, seed=seed) if shots > 0 else []
 
-            if current_model == "gemma":
-                def gemma_predict(messages):
-                    return predict_openrouter(messages, model_id="google/gemma-4-26b-a4b-it")
+            if current_model in OPENROUTER_MODEL_SPECS:
+                slug, model_id, extra_params = OPENROUTER_MODEL_SPECS[current_model]
 
-                name = f"{shots}shot_gemma_4_26b"
+                def openrouter_predict(messages, _model_id=model_id, _extra_params=extra_params):
+                    return predict_openrouter(messages, model_id=_model_id, extra_params=_extra_params)
+
+                name = f"{shots}shot_{slug}"
                 results[name] = evaluate_model(
-                    name, "google/gemma-4-26b-a4b-it",
-                    gemma_predict, sample_df, few_shot_examples, run_dir, seed=seed,
-                )
-
-            elif current_model == "llama":
-                def llama_predict(messages):
-                    return predict_openrouter(messages, model_id="meta-llama/llama-3.1-8b-instruct")
-
-                name = f"{shots}shot_llama_3_1_8b"
-                results[name] = evaluate_model(
-                    name, "meta-llama/llama-3.1-8b-instruct",
-                    llama_predict, sample_df, few_shot_examples, run_dir, seed=seed,
-                )
-
-            elif current_model == "qwen":
-                def qwen_predict(messages):
-                    return predict_openrouter(messages, model_id="qwen/qwen3-32b")
-
-                name = f"{shots}shot_qwen3_32b"
-                results[name] = evaluate_model(
-                    name, "qwen/qwen3-32b",
-                    qwen_predict, sample_df, few_shot_examples, run_dir, seed=seed,
+                    name, model_id,
+                    openrouter_predict, sample_df, few_shot_examples, run_dir, seed=seed,
                 )
 
             elif current_model == "krikri":
@@ -679,6 +704,26 @@ def evaluate_models(n_samples=-1, model_name="all", output_dir=RESULTS_DIR, seed
                 results[name] = evaluate_model(
                     name, "ilsp/Llama-Krikri-8B-Instruct-v1.5",
                     krikri_predict, sample_df, few_shot_examples, run_dir, seed=seed,
+                )
+
+            elif current_model == "phos":
+                pharos_url = ENV_VARS.get("PHAROS_BASE_URL") or os.environ.get("PHAROS_BASE_URL", "https://llm.staging.pharosfactory.ai/v1")
+                pharos_key = ENV_VARS.get("PHAROS_API_KEY") or os.environ.get("PHAROS_API_KEY")
+
+                def phos_predict(messages):
+                    return predict_openrouter(
+                        messages,
+                        model_id="phos-m3-14b",
+                        base_url=pharos_url,
+                        api_key=pharos_key,
+                        temperature=0.4,
+                        extra_params={"top_p": 0.95, "presence_penalty": 1.0},
+                    )
+
+                name = f"{shots}shot_phos_m3_14b"
+                results[name] = evaluate_model(
+                    name, "phos-m3-14b",
+                    phos_predict, sample_df, few_shot_examples, run_dir, seed=seed,
                 )
 
         if current_model == "krikri":
@@ -694,8 +739,18 @@ def evaluate_models(n_samples=-1, model_name="all", output_dir=RESULTS_DIR, seed
 def parse_args():
     parser = argparse.ArgumentParser(description="Run reproducible few-shot LLM baselines for Greek archaeological NER.")
     parser.add_argument("--samples", type=int, default=-1, help="Number of test examples to evaluate. Default is -1 (all samples).")
-    parser.add_argument("--model", choices=["gemma", "llama", "qwen", "krikri", "all"], default="all", help="Select the model(s) to evaluate.")
+    parser.add_argument(
+        "--model",
+        choices=[
+            "gemma", "gemma_31b", "llama", "qwen", "qwen35_27b", "qwen35_35b",
+            "deepseek_v41", "qwen38_flash", "qwen38_27b",
+            "krikri", "phos", "all",
+        ],
+        default="all",
+        help="Select the model(s) to evaluate.",
+    )
     parser.add_argument("--seed", type=int, default=42, help="Seed for few-shot example selection.")
+    parser.add_argument("--shots", type=int, nargs="+", default=[0, 5], help="Shot counts k to evaluate (e.g., --shots 1 3 5).")
     parser.add_argument("--output-dir", type=str, default=str(RESULTS_DIR), help="Directory for result artifacts.")
     parser.add_argument("--constrained", action="store_true", help="Use outlines to force JSON constraint (local models only).")
     return parser.parse_args()
@@ -704,8 +759,18 @@ def parse_args():
 def main():
     args = parse_args()
     samples_log = args.samples if args.samples > 0 else "all"
-    LOGGER.info("Starting evaluation job: model=%s samples=%s seed=%d constrained=%s", args.model, samples_log, args.seed, args.constrained)
-    evaluate_models(n_samples=args.samples, model_name=args.model, output_dir=args.output_dir, seed=args.seed, constrained=args.constrained)
+    LOGGER.info(
+        "Starting evaluation job: model=%s samples=%s seed=%d shots=%s constrained=%s",
+        args.model, samples_log, args.seed, args.shots, args.constrained,
+    )
+    evaluate_models(
+        n_samples=args.samples,
+        model_name=args.model,
+        output_dir=args.output_dir,
+        seed=args.seed,
+        shots_list=tuple(args.shots),
+        constrained=args.constrained,
+    )
 
 
 if __name__ == "__main__":
