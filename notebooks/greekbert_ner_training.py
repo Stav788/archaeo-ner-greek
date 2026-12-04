@@ -1,7 +1,7 @@
 """Fine-tuning GreekBERT (nlpaueb/bert-base-greek-uncased-v1) for Archaeological NER.
 
 Trains and evaluates a 17-label BIO token-classification baseline on the
-canonical Stalexan/archaeo-ner-greek (dev revision: 1,180 / 151 / 133) split
+canonical Stalexan/archaeo-ner-greek (eacl-2027 revision: 1,180 / 151 / 133) split
 across multiple random seeds, exporting predictions in the same per-sentence
 dict[label, list[str]] format used by GLiNER2 and the LLM baselines.
 """
@@ -47,7 +47,7 @@ ID2LABEL = {idx: lbl for idx, lbl in enumerate(BIO_LABELS)}
 
 DEFAULT_MODEL_ID = "nlpaueb/bert-base-greek-uncased-v1"
 REPO_ID = "Stalexan/archaeo-ner-greek"
-DATASET_REVISION = "dev"
+DATASET_REVISION = "eacl-2027"
 
 
 def _parse_entities(raw_output) -> dict[str, list[str]]:

@@ -12,50 +12,76 @@ Overall, this work aims to create the first specialised resource for the applica
 
 ## Dataset
 
-The dataset is available on the Hugging Face Dataset Hub at [Stalexan/archaeo-ner-greek](https://huggingface.co/datasets/Stalexan/archaeo-ner-greek). It consists of 1,464 manually annotated Greek archaeological sentences, which are distributed across the following splits:
+The dataset is available on the Hugging Face Dataset Hub at [Stalexan/archaeo-ner-greek](https://huggingface.co/datasets/Stalexan/archaeo-ner-greek). For the EACL 2027 Findings camera-ready experiments, all replication scripts pin the immutable `eacl-2027` dataset revision (`1,464` manually annotated Greek archaeological sentences):
 
 - **Train**: 1,180 sentences
 - **Validation**: 151 sentences
 - **Test**: 133 sentences
 
-## Evaluation
+## EACL 2027 Replication
 
-This repository provides scripts to evaluate the dataset using both the GLiNER2 fine-tuned approach and large language model (LLM) baselines. All scripts are executed in an isolated environment via `uv`.
+All scripts are executed in an isolated environment via `uv` (`uv sync` to install dependencies) and load `Stalexan/archaeo-ner-greek` at `revision="eacl-2027"`.
 
-### 1. GLiNER2 Evaluation
+### 1. Offline Evaluation from Packaged Predictions
 
-To train the model from scratch, or evaluate it on the test set, run the GLiNER2 training script.
-
-To run a full training pipeline:
+The packaged test-set predictions ($N = 133$) and aggregated summaries are stored in [`results/eacl-2027/`](results/eacl-2027/README.md). To recompute all Exact-Match and Token-Level Partial-Match metrics and regenerate `results/eacl-2027/eval_summary_exact_partial.json`:
 
 ```bash
-uv run python notebooks/gliner2_training.py
+uv run python notebooks/evaluate_predictions.py
+# Equivalent to:
+uv run python notebooks/evaluate_predictions.py --results-dir results/eacl-2027
 ```
 
-To evaluate an already fine-tuned adapter without retraining:
+### 2. Supervised Fine-Tuning
+
+- **GreekBERT (17-label BIO, 5 seeds: `42 100 2026 7 99`)**:
 
 ```bash
-uv run python notebooks/gliner2_training.py --eval-only --adapter-path path/to/your/saved_adapter
+uv run python notebooks/greekbert_ner_training.py
+# Quick CPU data-alignment check:
+uv run python notebooks/greekbert_ner_training.py --dry-run
 ```
 
-### 2. LLM-based Evaluation
-
-To evaluate the test dataset using various LLMs (0-shot and 5-shot), run the LLM evaluation script. The script relies on API providers (like OpenRouter) for large models and local inference for smaller domain models.
-
-To run the evaluation across all models on the full dataset:
+- **SpanMarker (`nlpaueb/bert-base-greek-uncased-v1` backbone, 5 seeds)**:
 
 ```bash
+uv run python notebooks/spanmarker_ner_training.py
+# Quick CPU IOB2-alignment check:
+uv run python notebooks/spanmarker_ner_training.py --dry-run
+```
+
+- **GLiNER2 (`fastino/gliner2-multi-v1` LoRA)**:
+
+```bash
+# Train and evaluate for a specific seed (e.g., 42, 100, 2026, 7, 99):
+uv run python notebooks/gliner2_training.py --seed 42
+
+# Evaluate an already fine-tuned adapter without retraining:
+uv run python notebooks/gliner2_training.py --eval-only --adapter-path path/to/your/saved_adapter --threshold 0.8
+```
+
+- **Qwen3-8B LoRA (`Qwen/Qwen3-8B`, $r=16, \alpha=32$, 5 seeds)**:
+
+```bash
+uv run python notebooks/llm_lora_training.py
+```
+
+### 3. LLM Prompting Evaluation (Zero- and Few-Shot)
+
+The LLM evaluation script relies on OpenRouter (`OPENROUTER_API_KEY`) for API-hosted models and local inference (`vLLM` / `transformers`, plus optional `outlines` via `--constrained`) for open-weight domain models (`krikri`, `phos`).
+
+```bash
+# Run all configured models at 0-shot and 5-shot (default):
 uv run python notebooks/llm_ner_evaluation.py --model all
-```
 
-You can also restrict the evaluation to a specific model or a subset of samples (useful for quick testing). For example:
+# Evaluate a specific model across EACL 2027 shot counts:
+uv run python notebooks/llm_ner_evaluation.py --model gemma_31b --shots 0 1 3 5 10
 
-```bash
-# Example: Evaluate only 10 samples using a specific model (e.g., Llama 3)
+# Quick smoke test on 10 test sentences:
 uv run python notebooks/llm_ner_evaluation.py --model llama --samples 10
 ```
 
-*Note: The evaluation script is pre-configured with the specific model endpoints. Passing short names like `llama`, `gemma`, `qwen`, or `krikri` automatically resolves to the exact model versions used in the paper (e.g., `meta-llama/llama-3.1-8b-instruct`).*
+Available `--model` choices: `gemma`, `gemma_31b`, `llama`, `qwen`, `qwen35_27b`, `qwen35_35b`, `deepseek_v41`, `qwen38_flash`, `qwen38_27b`, `krikri`, `phos`, `all`.
 
 ## Language
 

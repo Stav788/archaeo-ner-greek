@@ -38,9 +38,9 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.info("Evaluation log initialized: %s", LOG_FILE)
 
 
-REPO_ID = ENV_VARS.get("HF_REPO_ID") or "your-username/archaeo-ner-greek"
+REPO_ID = ENV_VARS.get("HF_REPO_ID") or "Stalexan/archaeo-ner-greek"
 HF_TOKEN = ENV_VARS.get("HF_TOKEN")
-DATASET_REVISION = "dev"
+DATASET_REVISION = "eacl-2027"
 
 MODEL_COSTS = {
     "google/gemma-4-26b-a4b-it": {"input_per_1m_tokens": 0.07, "output_per_1m_tokens": 0.34},

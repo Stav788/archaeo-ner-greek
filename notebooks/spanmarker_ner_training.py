@@ -2,7 +2,7 @@
 
 Trains and evaluates a span-based NER model (SpanMarkerModel) initialized from
 nlpaueb/bert-base-greek-uncased-v1 on the canonical Stalexan/archaeo-ner-greek
-(dev revision: 1,180 / 151 / 133) split across multiple random seeds.
+(eacl-2027 revision: 1,180 / 151 / 133) split across multiple random seeds.
 
 Exports predictions in the same per-sentence dict[label, list[str]] format used
 by GLiNER2, GreekBERT, and the LLM baselines.
@@ -40,7 +40,7 @@ BIO_LABELS = ["O"] + [f"{prefix}-{lbl}" for lbl in LABELS for prefix in ("B", "I
 BIO_LABEL2ID = {lbl: idx for idx, lbl in enumerate(BIO_LABELS)}
 DEFAULT_ENCODER_ID = "nlpaueb/bert-base-greek-uncased-v1"
 REPO_ID = "Stalexan/archaeo-ner-greek"
-DATASET_REVISION = "dev"
+DATASET_REVISION = "eacl-2027"
 
 
 def _parse_entities(raw_output) -> dict[str, list[str]]:

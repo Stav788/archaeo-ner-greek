@@ -1,7 +1,7 @@
 """LoRA fine-tuning of a small open-weight LLM for Greek Archaeological NER.
 
 Trains and evaluates a causal LLM (default: Qwen/Qwen3-8B) with LoRA (PEFT + TRL
-SFTTrainer) on the canonical Stalexan/archaeo-ner-greek (dev revision: 1,180 /
+SFTTrainer) on the canonical Stalexan/archaeo-ner-greek (eacl-2027 revision: 1,180 /
 151 / 133) split across one or more random seeds.
 
 Exports test-set predictions (N=133) in the same per-sentence dict[label, list[str]]
@@ -30,7 +30,7 @@ import archaeo_ner_greek
 from archaeo_ner_greek.logging_config import setup_logging
 
 REPO_ID = "Stalexan/archaeo-ner-greek"
-DATASET_REVISION = "dev"
+DATASET_REVISION = "eacl-2027"
 DEFAULT_MODEL_ID = "Qwen/Qwen3-8B"
 
 PACKAGE_ROOT = Path(archaeo_ner_greek.__file__).parent
