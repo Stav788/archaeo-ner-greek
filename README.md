@@ -2,7 +2,7 @@
 
 Greek archaeological Named Entity Recognition (NER) corpus and EACL 2027 Findings benchmark.
 
-- **Paper**: *Archaeo-NER-Greek: A Dataset and Benchmark for Entity Extraction in Archaeological Texts* ([arXiv:2612.07830](https://arxiv.org/abs/2612.07830), Findings of EACL 2027).
+- **Paper**: *Archaeo-NER-Greek: A Dataset and Benchmark for Entity Extraction in Archaeological Texts* ([arXiv:2612.07830](https://arxiv.org/abs/2612.07830)).
 - **Corpus**: `1,464` sentences manually annotated across 8 entity types (`Artefact`, `Context`, `Feature`, `Location`, `Material`, `Period`, `Person`, `Species`).
 - **Inter-Annotator Agreement**: `195` double-annotated sentences achieving `0.89` micro-F1.
 - **Benchmark**: Evaluates 4 supervised baselines across 5 seeds (`SpanMarker`, `GLiNER2 LoRA`, `GreekBERT BIO`, `Qwen3-8B LoRA`; best Exact-Match $F_1 = 0.778 \pm 0.018$) and 8 open-weight LLMs in zero- and few-shot settings ($k \in \{0, 1, 3, 5, 10\}$), with the largest few-shot gains on smaller models, while larger models peak at 3–5 shots.
